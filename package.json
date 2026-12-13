@@ -1,0 +1,9 @@
+{
+  "name": "innovista-prime-scheme",
+  "private": true,
+  "description": "Innovista Prime: self-service Scheme of Work shop (preview free, pay, download PDF)",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "pdfmake": "0.2.10"
+  }
+}
