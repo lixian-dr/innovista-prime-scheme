@@ -3,7 +3,7 @@
 //       → waiting (polls sow_lookup) → confirmed: download scheme and logbook PDFs (api/pdf with the order's secret token).
 (function () {
   "use strict";
-  const LIPA_NAMBA = "WEKA LIPA NAMBA"; // <-- Airtel Lipa Namba ya Bahamefoundation
+  const LIPA_NAMBA = "1902660"; // Airtel Lipa Namba ya Bahamefoundation
   const SB_URL = "https://fdfezzqqzdqoxbkweffo.supabase.co";
   const SB_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZkZmV6enFxemRxb3hia3dlZmZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNTU2MTcsImV4cCI6MjExMTgzMTYxN30.VippVTQv1sUvDT36VPgmgA87w7srEnhac519sxdwPyY";
 
