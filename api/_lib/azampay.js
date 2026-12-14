@@ -14,7 +14,9 @@ const HOSTS = {
 const PROVIDERS = { mpesa: "Mpesa", airtel: "Airtel", mixx: "Tigo", halopesa: "Halopesa", azampesa: "Azampesa" };
 
 // Values are trimmed: a space or line break copied with a key makes AzamPay refuse it.
-const env = () => new Proxy(process.env, { get: (o, k) => (typeof o[k] === "string" ? o[k].trim() : o[k]) });
+// Keys (ids, secret, api key) never contain spaces, so any space or line break inside them is removed too.
+const NOSPACE = ["AZAMPAY_CLIENT_ID", "AZAMPAY_CLIENT_SECRET", "AZAMPAY_API_KEY"];
+const env = () => new Proxy(process.env, { get: (o, k) => (typeof o[k] !== "string" ? o[k] : NOSPACE.includes(k) ? o[k].replace(/\s+/g, "") : o[k].trim()) });
 const mode = () => (env().AZAMPAY_ENV === "live" ? "live" : "sandbox");
 function enabled() {
   const e = env();
@@ -56,4 +58,4 @@ function field(body, ...names) {
   return undefined;
 }
 
-module.exports = { PROVIDERS, enabled, mode, mnoCheckout, field };
+module.exports = { PROVIDERS, enabled, mode, mnoCheckout, field, token };
