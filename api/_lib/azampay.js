@@ -13,7 +13,8 @@ const HOSTS = {
 // Networks shown to the customer → AzamPay provider names. Mixx by Yas (formerly Tigo Pesa) is "Tigo" in the API.
 const PROVIDERS = { mpesa: "Mpesa", airtel: "Airtel", mixx: "Tigo", halopesa: "Halopesa", azampesa: "Azampesa" };
 
-const env = () => process.env;
+// Values are trimmed: a space or line break copied with a key makes AzamPay refuse it.
+const env = () => new Proxy(process.env, { get: (o, k) => (typeof o[k] === "string" ? o[k].trim() : o[k]) });
 const mode = () => (env().AZAMPAY_ENV === "live" ? "live" : "sandbox");
 function enabled() {
   const e = env();
