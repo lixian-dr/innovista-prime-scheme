@@ -70,3 +70,9 @@ tr.blur td{filter:blur(4px);user-select:none}
 .found .dls{display:flex;gap:8px;flex-wrap:wrap}
 .found .gold,.found .secondary{min-height:44px;font-size:14px}
 .foot{text-align:center;font-size:13px;color:#9FB1C8;padding:18px}
+
+/* AzamPay direct payment */
+.azam{border:1px solid #d9dee7;border-radius:12px;padding:16px;margin:12px 0 18px}
+.azam button.primary{width:100%;margin-top:6px}
+.azam .or{display:flex;align-items:center;gap:10px;margin-top:16px;color:#6b7280;font-size:.85rem}
+.azam .or::before,.azam .or::after{content:"";flex:1;height:1px;background:#d9dee7}

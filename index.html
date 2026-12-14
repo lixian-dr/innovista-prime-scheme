@@ -73,6 +73,18 @@
     <!-- 2: payment -->
     <section data-step="2" hidden>
       <h2 data-t="payTitle"></h2>
+      <div class="azam" id="azam" hidden>
+        <p class="muted" data-t="azHow"></p>
+        <label><span data-t="azNet"></span>
+          <select id="azNet">
+            <option value="mpesa">M-Pesa</option><option value="airtel">Airtel Money</option><option value="mixx">Mixx by Yas</option><option value="halopesa">HaloPesa</option><option value="azampesa">AzamPesa</option>
+          </select></label>
+        <label><span data-t="azPhone"></span><input id="azPhone" inputmode="tel" autocomplete="tel"></label>
+        <p class="err" id="azErr" role="alert" hidden></p>
+        <button type="button" class="primary" id="azPay" data-t="azPay"></button>
+        <p class="note" id="azMode" hidden data-t="azSandbox"></p>
+        <div class="or"><span data-t="azOr"></span></div>
+      </div>
       <div class="paybox">
         <div><span>Airtel Lipa Namba</span><strong class="big" id="lipa"></strong></div>
         <div><span data-t="payName"></span><strong>Bahamefoundation</strong></div>

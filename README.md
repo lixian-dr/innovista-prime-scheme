@@ -28,3 +28,25 @@ A transaction ID can be used only once. Confirming creates a secret 64-character
 `LIPA_NAMBA` at the top of `app.js`. The term calendar is `CAL` in `api/_lib/shop.js`.
 
 Deployed on Vercel; every push to `main` goes live. Innovista Prime · WhatsApp 0692 219 480
+
+## Direct mobile-money payment (AzamPay)
+
+Optional second way to pay, shown on the payment step only when the AzamPay settings below exist in Vercel.
+Flow: `api/azampay/start` creates an order (`txn` = `AZP-…`, `pay_method` = `azampay`) and sends the payment request to the
+customer's phone → AzamPay calls `api/azampay/callback?k=…` → `sow_azam_result` confirms the order only if it is a pending
+AzamPay order and the amount is at least the price → the page (polling `sow_lookup`) shows the download buttons.
+The Lipa Namba flow and the admin page are unchanged; the owner can still confirm or reject any order by hand.
+
+Vercel Environment Variables (never in the code):
+
+| Name | Value |
+|---|---|
+| `AZAMPAY_ENV` | `sandbox` (later `live`) |
+| `AZAMPAY_APP_NAME`, `AZAMPAY_CLIENT_ID`, `AZAMPAY_CLIENT_SECRET` | From the AzamPay portal |
+| `AZAMPAY_API_KEY` | The portal's API key / token, if shown |
+| `AZAMPAY_CALLBACK_KEY` | Random text; the portal's Callback URL is `https://innovista-prime-scheme.vercel.app/api/azampay/callback?k=<this>` |
+| `AZAMPAY_CALLBACK_PASSWORD` | Optional: only if AzamPay gives a callback password |
+| `SOW_SERVER_KEY` | Same value as `server_key` in the private table `sow_secrets` |
+
+Database (migration `sow_azam_payments`): columns `pay_method`, `provider`, `pay_ref`, `pay_note`; table `sow_secrets`
+(no direct access); functions `sow_azam_create` and `sow_azam_result`, which refuse to run without the server key.

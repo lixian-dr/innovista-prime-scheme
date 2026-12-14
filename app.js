@@ -35,6 +35,11 @@
       lookTitle: "Pakua tena", lookSub: "Weka namba ya simu uliyotumia na namba ya muamala.", lookBtn: "Tafuta oda yangu",
       errLook: "Hatukupata oda yenye taarifa hizo. Hakikisha namba ya simu na namba ya muamala ni sahihi.",
       stOk: "Imethibitishwa · tayari kupakua", stWait: "Inasubiri uthibitisho wa malipo", stNo: "Malipo hayakuthibitishwa. Wasiliana nasi WhatsApp.",
+      azHow: "Lipa moja kwa moja: chagua mtandao wako, kisha thibitisha malipo kwa PIN kwenye simu yako. PDF itafunguka yenyewe.",
+      azNet: "Mtandao", azPhone: "Namba ya simu ya kulipia", azPay: "Lipa TSh 2,000 sasa", azOr: "au lipa kwa Lipa Namba",
+      azSandbox: "Hali ya majaribio (sandbox): hakuna pesa halisi itakayokatwa.", azBusy: "Inatuma ombi…",
+      azFail: "Ombi la malipo halikufika. Jaribu tena au tumia Lipa Namba hapa chini.",
+      azText: (o) => `Tumetuma ombi la malipo kwenye simu yako. Weka PIN kuthibitisha. Oda ${o.txn} (${o.sum}) itathibitishwa yenyewe, na vitufe vya kupakua vitatokea.`,
     },
     en: {
       eyebrow: "Teacher documents · O-Level", heroTitle: "A ready-made Scheme of Work in minutes",
@@ -63,6 +68,11 @@
       lookTitle: "Download again", lookSub: "Enter the phone number you used and your transaction ID.", lookBtn: "Find my order",
       errLook: "No order found with those details. Check your phone number and transaction ID.",
       stOk: "Confirmed · ready to download", stWait: "Awaiting payment confirmation", stNo: "Payment was not confirmed. Contact us on WhatsApp.",
+      azHow: "Pay directly: choose your network, then confirm the payment with your PIN on your phone. The PDF opens by itself.",
+      azNet: "Network", azPhone: "Phone number to pay from", azPay: "Pay TSh 2,000 now", azOr: "or pay by Lipa Namba",
+      azSandbox: "Test mode (sandbox): no real money will be taken.", azBusy: "Sending request…",
+      azFail: "The payment request did not go through. Try again or use the Lipa Namba below.",
+      azText: (o) => `We sent a payment request to your phone. Enter your PIN to confirm. Order ${o.txn} (${o.sum}) will be confirmed by itself, and the download buttons will appear.`,
     },
   };
   const FORM_CODES = ["I", "II", "III", "IV"];
@@ -126,7 +136,8 @@
     $$(".err").forEach(e => { e.hidden = true; });
     renderSteps();
     clearInterval(pollTimer);
-    if (n === 3) { renderWaiting(); pollTimer = setInterval(poll, 15000); }
+    if (n === 3) { renderWaiting(); pollTimer = setInterval(poll, order && order.azam ? 5000 : 15000); }
+    if (n === 2 && data && !$("#azPhone").value) $("#azPhone").value = data.phone || "";
     if (n === 4) renderConfirmed();
     if (n === 1) renderPreview();
     $(".card").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -179,7 +190,29 @@
     } catch (e) { showErr(sec, t().errNet); }
     finally { btn.disabled = false; }
   });
-  function renderWaiting() { if (order) $("#doneText").textContent = t().doneText({ txn: order.txn, sum: summary(order) }); }
+  function renderWaiting() { if (order) $("#doneText").textContent = (order.azam ? t().azText : t().doneText)({ txn: order.txn, sum: summary(order) }); }
+
+  // ---------- 2 → 3: direct mobile-money payment (AzamPay) ----------
+  fetch("/api/azampay/config").then(r => r.json()).then(c => {
+    if (!c.enabled) return;
+    $("#azam").hidden = false; $("#azMode").hidden = c.mode !== "sandbox";
+  }).catch(() => {});
+  $("#azPay").addEventListener("click", async () => {
+    const err = $("#azErr"), btn = $("#azPay"), pp = $("#azPhone").value || (data && data.phone);
+    err.hidden = true;
+    if (!validPhone(pp)) { err.textContent = t().errPhone; err.hidden = false; return; }
+    btn.disabled = true; btn.textContent = t().azBusy;
+    try {
+      const r = await fetch("/api/azampay/start", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify(Object.assign({}, data, { lang, network: $("#azNet").value, payPhone: pp })) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.id) { err.textContent = j.error === "too_many" ? t().errMany : t().azFail; err.hidden = false; return; }
+      order = { id: j.id, phone: data.phone, txn: j.txn, subject: data.subject, form: data.form, term: data.term, status: "pending", azam: true };
+      store.set("ip:order", order);
+      go(3);
+    } catch (e) { err.textContent = t().errNet; err.hidden = false; }
+    finally { btn.disabled = false; btn.textContent = t().azPay; }
+  });
   async function poll() {
     if (!order) return;
     try {
