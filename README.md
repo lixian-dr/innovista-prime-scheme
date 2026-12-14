@@ -31,7 +31,7 @@ Deployed on Vercel; every push to `main` goes live. Innovista Prime · WhatsApp 
 
 ## Direct mobile-money payment (AzamPay)
 
-Optional second way to pay, shown on the payment step only when the AzamPay settings below exist in Vercel.
+Optional second way to pay, shown on the payment step only when the AzamPay settings below exist in Vercel. In sandbox mode it shows only at `/?azamtest=1` (for testing); with `AZAMPAY_ENV=live` every customer sees it.
 Flow: `api/azampay/start` creates an order (`txn` = `AZP-…`, `pay_method` = `azampay`) and sends the payment request to the
 customer's phone → AzamPay calls `api/azampay/callback?k=…` → `sow_azam_result` confirms the order only if it is a pending
 AzamPay order and the amount is at least the price → the page (polling `sow_lookup`) shows the download buttons.

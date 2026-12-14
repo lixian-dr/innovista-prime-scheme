@@ -194,7 +194,8 @@
 
   // ---------- 2 → 3: direct mobile-money payment (AzamPay) ----------
   fetch("/api/azampay/config").then(r => r.json()).then(c => {
-    if (!c.enabled) return;
+    // In sandbox mode the box shows only for testing, at the page address ending in ?azamtest=1. In live mode everyone sees it.
+    if (!c.enabled || (c.mode === "sandbox" && !/[?&]azamtest=1\b/.test(location.search))) return;
     $("#azam").hidden = false; $("#azMode").hidden = c.mode !== "sandbox";
   }).catch(() => {});
   $("#azPay").addEventListener("click", async () => {
