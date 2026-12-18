@@ -107,7 +107,7 @@
   }
   function tidyTxn(el) { const v = el.value; if (v.trim().length > 30 || /\s/.test(v.trim())) el.value = extractTxn(v); }
   ["#txn", "#lf [name=txn]"].forEach(sel => { const el = $(sel); if (el) { el.addEventListener("paste", () => setTimeout(() => tidyTxn(el), 0)); el.addEventListener("change", () => tidyTxn(el)); } });
-  function showErr(section, msg) { const e = $(".err", section); e.textContent = msg || ""; e.hidden = !msg; }
+  function showErr(section, msg) { const e = $(".err", section); e.textContent = msg || ""; e.hidden = !msg; if (msg) e.scrollIntoView({ behavior: "smooth", block: "center" }); }
 
   // ---------- language ----------
   function paint() {
@@ -208,6 +208,16 @@
     const btn = $("#send"); btn.disabled = true;
     try {
       const res = await rpc("sow_create_order", { o: Object.assign({}, data, { lang, txn, pay_phone: payPhone }) });
+      if (res.error === "txn_used") {
+        // Sent twice (or came back later): if this phone owns that order, carry on with it instead of an error
+        const f = await rpc("sow_lookup", { p_phone: data.phone, p_txn: txn });
+        if (f && f.id && f.status !== "rejected") {
+          order = { id: f.id, phone: data.phone, txn, subject: f.subject, form: f.form, term: f.term, status: f.status, token: f.token };
+          store.set("ip:order", order);
+          if (f.status === "confirmed" && f.token) go(4); else { go(3); setTimeout(poll, 4000); }
+          return;
+        }
+      }
       if (res.error) return showErr(sec, { txn_used: t().errUsed, too_many: t().errMany }[res.error] || t().errInvalid);
       order = { id: res.id, phone: data.phone, txn: res.txn || txn, subject: data.subject, form: data.form, term: data.term, status: "pending" };
       store.set("ip:order", order);
