@@ -8,6 +8,7 @@ module.exports = (req, res) => {
   if (!check(subject, form, term)) { res.status(400).json({ error: "bad_request" }); return; }
   const F = SYLLABUS.subjects[subject].forms[form];
   const ppw = Number(q.ppw) >= 1 && Number(q.ppw) <= 12 ? Number(q.ppw) : F.ppw;
+  Core.setLang(SYLLABUS.subjects[subject].lang);
   let total = 0, first = [];
   for (const n of TERMS[term]) {
     const { weeks } = Core.termWeeks(CAL[n]);

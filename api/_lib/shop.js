@@ -11,7 +11,7 @@ const CAL = {
   I: { name: "I", open: "2027-01-11", bclose: "2027-03-25", bopen: "2027-04-05", close: "2027-06-08", tests: [11], exams: 2 },
   II: { name: "II", open: "2027-07-12", bclose: "2027-09-10", bopen: "2027-09-20", close: "2027-12-03", tests: [9], exams: 2 },
 };
-const SUBJECTS = ["Biology", "Chemistry", "Physics", "Mathematics"];
+const SUBJECTS = Object.keys(SYLLABUS.subjects);
 const FORMS = ["I", "II", "III", "IV"];
 const FNAME = { I: "One", II: "Two", III: "Three", IV: "Four" };
 const TERMS = { ALL: ["I", "II"], I: ["I"], II: ["II"] };
@@ -25,7 +25,7 @@ function ctxFor(o) {
   const S = SYLLABUS.subjects[o.subject], F = S.forms[o.form];
   const ppw = Number(o.ppw) > 0 ? Number(o.ppw) : F.ppw;
   return {
-    school: o.school, teacher: o.name, subject: o.subject, year: YEAR, form: o.form, formName: FNAME[o.form], ppw,
+    school: o.school, teacher: o.name, subject: o.subject, lang: S.lang || "en", year: YEAR, form: o.form, formName: FNAME[o.form], ppw,
     terms: TERMS[o.term].map(n => ({ name: n, cal: CAL[n], rows: F.rows.filter(r => r.term === n) })),
     references: [S.syllabusApa, F.apa].filter(Boolean), bookApa: F.apa, syllabusApa: S.syllabusApa,
   };
@@ -39,4 +39,4 @@ async function rpc(name, args) {
   return r.json();
 }
 
-module.exports = { Core, SYLLABUS, YEAR, CAL, FNAME, TERMS, check, ctxFor, rpc };
+module.exports = { Core, SUBJECTS, SYLLABUS, YEAR, CAL, FNAME, TERMS, check, ctxFor, rpc };

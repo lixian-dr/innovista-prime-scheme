@@ -2,7 +2,12 @@
 // ?token=...&doc=scheme|logbook
 const PdfPrinter = require("pdfmake");
 const vfs = require("pdfmake/build/vfs_fonts.js");
-const { Core, YEAR, FNAME, check, ctxFor, rpc } = require("./_lib/shop.js");
+const { Core, YEAR, FNAME, SYLLABUS, check, ctxFor, rpc } = require("./_lib/shop.js");
+const FSW = { I: "Kwanza", II: "Pili", III: "Tatu", IV: "Nne" };
+function docName(order, kind) {
+  if (SYLLABUS.subjects[order.subject].lang === "sw") return `${order.subject} Kidato cha ${FSW[order.form]} ${kind === "logbook" ? "Daftari la Kumbukumbu za Somo" : "Andalio la Kazi"} ${YEAR}`;
+  return `${order.subject} Form ${FNAME[order.form]} ${kind === "logbook" ? "Subject Log Book" : "Scheme of Work"} ${YEAR}`;
+}
 
 const vfsData = (vfs.pdfMake && vfs.pdfMake.vfs) || vfs.vfs || vfs;
 const font = n => Buffer.from(vfsData[n], "base64");
@@ -20,7 +25,7 @@ const layout = doc => render(doc).then(() => undefined);
 async function build(order, kind) {
   const ctx = ctxFor(order);
   const doc = kind === "logbook" ? await Core.logbookDocStable(ctx, layout) : await Core.schemeDocStable(ctx, layout);
-  doc.info = { title: `${order.subject} Form ${FNAME[order.form]} ${kind === "logbook" ? "Subject Log Book" : "Scheme of Work"} ${YEAR}`, author: "Innovista Prime", creator: "Innovista Prime" };
+  doc.info = { title: docName(order, kind), author: "Innovista Prime", creator: "Innovista Prime" };
   return render(doc);
 }
 
@@ -34,7 +39,7 @@ module.exports = async (req, res) => {
   if (!order || !check(order.subject, order.form, order.term)) { res.status(404).send("Oda haijathibitishwa au haipo / Order not confirmed or not found"); return; }
   try {
     const pdf = await build(order, kind);
-    const name = `${order.subject} Form ${FNAME[order.form]} ${kind === "logbook" ? "Subject Log Book" : "Scheme of Work"} ${YEAR}.pdf`;
+    const name = `${docName(order, kind)}.pdf`;
     res.setHeader("Content-Type", "application/pdf");
     res.setHeader("Content-Disposition", `${q.view ? "inline" : "attachment"}; filename="${name}"`);
     res.setHeader("Cache-Control", "private, no-store");

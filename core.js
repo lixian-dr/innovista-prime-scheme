@@ -1,6 +1,12 @@
 // Calendar placement and PDF document definitions (pdfmake). Shared by the page and node tests.
 (function (root) {
-  const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const MONTHS_EN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const MONTHS_SW = ["Januari","Februari","Machi","Aprili","Mei","Juni","Julai","Agosti","Septemba","Oktoba","Novemba","Desemba"];
+  // Document language: "sw" for subjects taught in Kiswahili. Set at the start of every (synchronous) build.
+  let LANG = "en", MONTHS = MONTHS_EN;
+  function setLang(l) { LANG = l === "sw" ? "sw" : "en"; MONTHS = LANG === "sw" ? MONTHS_SW : MONTHS_EN; }
+  const SW = () => LANG === "sw";
+  const FORM_SW = { I: "Kwanza", II: "Pili", III: "Tatu", IV: "Nne" };
   const DAY = 864e5;
   const parse = s => { const [y, m, d] = String(s).split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); };
   const fmt = d => `${String(d.getUTCDate()).padStart(2, "0")} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
@@ -34,11 +40,11 @@
   function separators(t, weeks, examLabel) {
     const out = [];
     const range = ws => `${fmtShort(ws[0].first)} – ${fmt(ws[ws.length - 1].last)}`;
-    weeks.filter(w => w.kind === "test").forEach(w => out.push({ after: w.n - 1, order: 1, text: `${range([w])}: MID-TERM TEST` }));
+    weeks.filter(w => w.kind === "test").forEach(w => out.push({ after: w.n - 1, order: 1, text: `${range([w])}: ${SW() ? "MTIHANI WA KATI YA MUHULA" : "MID-TERM TEST"}` }));
     const brk = weeks.find(w => w.afterBreak);
-    if (brk) out.push({ after: brk.n - 1, order: 2, text: `SHORT BREAK: school closes ${fmt(parse(t.bclose))} and reopens ${fmt(parse(t.bopen))}` });
+    if (brk) out.push({ after: brk.n - 1, order: 2, text: SW() ? `LIKIZO FUPI: shule inafungwa ${fmt(parse(t.bclose))} na kufunguliwa ${fmt(parse(t.bopen))}` : `SHORT BREAK: school closes ${fmt(parse(t.bclose))} and reopens ${fmt(parse(t.bopen))}` });
     const ex = weeks.filter(w => w.kind === "exam");
-    if (ex.length) out.push({ after: ex[0].n - 1, order: 3, text: `${range(ex)}: ${examLabel} AND CLOSING (term closes ${fmt(parse(t.close))})` });
+    if (ex.length) out.push({ after: ex[0].n - 1, order: 3, text: SW() ? `${range(ex)}: ${examLabel} NA KUFUNGA SHULE (muhula unafungwa ${fmt(parse(t.close))})` : `${range(ex)}: ${examLabel} AND CLOSING (term closes ${fmt(parse(t.close))})` });
     return out.sort((a, b) => a.after - b.after || a.order - b.order);
   }
 
@@ -80,7 +86,10 @@
 
   // ---------- PDF: scheme of work ----------
   const B = (t, o = {}) => Object.assign({ text: t == null ? "" : String(t) }, o);
-  function examLabelFor(form, term) { return term === "I" ? "TERMINAL EXAMINATIONS" : (form === "IV" ? "FORM FOUR NATIONAL EXAMINATIONS (CSEE)" : `FORM ${form} ANNUAL EXAMINATION`); }
+  function examLabelFor(form, term) {
+    if (SW()) return term === "I" ? "MITIHANI YA MUHULA" : (form === "IV" ? "MTIHANI WA TAIFA WA KIDATO CHA NNE (CSEE)" : `MTIHANI WA MWISHO WA MWAKA KIDATO CHA ${FORM_SW[form].toUpperCase()}`);
+    return term === "I" ? "TERMINAL EXAMINATIONS" : (form === "IV" ? "FORM FOUR NATIONAL EXAMINATIONS (CSEE)" : `FORM ${form} ANNUAL EXAMINATION`);
+  }
 
   // Full APA reference for a row: textbook with pages, or the syllabus; anything typed by hand is kept as typed
   function fullRef(ref, bookApa, sylApa) {
@@ -97,10 +106,14 @@
     // ctx: {school, teacher, subject, year, form, ppw, terms:[{name, cal, rows}], references:[], bookApa, syllabusApa}
     // pageOf: {rowId: pageNumber} from a previous layout pass, so merged cells never run across a page break
     pageOf = pageOf || {};
+    setLang(ctx.lang);
+    const sw = SW(), formTxt = sw ? FORM_SW[ctx.form] : ctx.formName;
     const DX = [1150, 1150, 1350, 2250, 930, 520, 640, 1200, 1600, 1200, 2220, 1138];
     const avail = 841.89 - 48, sum = DX.reduce((a, b) => a + b, 0);
     const widths = DX.map(x => x * avail / sum - 8.2);
-    const H = ["Main Competence", "Specific Competences", "Main Learning Activities", "Specific Learning Activities", "Month", "Week", "No. of Periods",
+    const H = sw ? ["Umahiri Mkuu", "Umahiri Mahususi", "Shughuli Kuu za Ujifunzaji", "Shughuli Mahususi za Ujifunzaji", "Mwezi", "Wiki", "Idadi ya Vipindi",
+      "Mbinu za Ufundishaji na Ujifunzaji", "Zana/Vifaa vya Ufundishaji na Ujifunzaji", "Zana za Upimaji", "Marejeo", "Maoni"]
+      : ["Main Competence", "Specific Competences", "Main Learning Activities", "Specific Learning Activities", "Month", "Week", "No. of Periods",
       "Teaching and Learning Methods", "Teaching and Learning Resources", "Assessment Tools", "References", "Remarks"];
     const content = [];
     ctx.terms.forEach((term, ti) => {
@@ -126,24 +139,24 @@
           B(r.p, { alignment: "center" }), B(r.meth), m("res"), B(r.tool), B(fullRef(r.ref, ctx.bookApa, ctx.syllabusApa)), B(r.remark || "")]);
       });
       content.push(
-        B("SCHEME OF WORK", { style: "title", pageBreak: ti > 0 ? "before" : undefined }),
+        B(sw ? "ANDALIO LA KAZI" : "SCHEME OF WORK", { style: "title", pageBreak: ti > 0 ? "before" : undefined }),
         { columns: [
-          { width: "42%", text: [{ text: "Name of School: ", bold: true }, ctx.school] },
-          { width: "33%", text: [{ text: "Teacher's Name: ", bold: true }, ctx.teacher] },
-          { width: "25%", text: [{ text: "Subject: ", bold: true }, ctx.subject] }], fontSize: 10, margin: [0, 0, 0, 2] },
+          { width: "42%", text: [{ text: sw ? "Jina la Shule: " : "Name of School: ", bold: true }, ctx.school] },
+          { width: "33%", text: [{ text: sw ? "Jina la Mwalimu: " : "Teacher's Name: ", bold: true }, ctx.teacher] },
+          { width: "25%", text: [{ text: sw ? "Somo: " : "Subject: ", bold: true }, ctx.subject] }], fontSize: 10, margin: [0, 0, 0, 2] },
         { columns: [
-          { width: "42%", text: [{ text: "Year: ", bold: true }, String(ctx.year)] },
-          { width: "33%", text: [{ text: "Term: ", bold: true }, term.name] },
-          { width: "25%", text: [{ text: "Form: ", bold: true }, ctx.formName] }], fontSize: 10, margin: [0, 0, 0, 6] },
+          { width: "42%", text: [{ text: sw ? "Mwaka: " : "Year: ", bold: true }, String(ctx.year)] },
+          { width: "33%", text: [{ text: sw ? "Muhula: " : "Term: ", bold: true }, term.name] },
+          { width: "25%", text: [{ text: sw ? "Kidato: " : "Form: ", bold: true }, formTxt] }], fontSize: 10, margin: [0, 0, 0, 6] },
         { table: { headerRows: 1, dontBreakRows: true, widths, body }, layout: { hLineWidth: () => 0.5, vLineWidth: () => 0.5, paddingLeft: () => 3, paddingRight: () => 3, paddingTop: () => 2, paddingBottom: () => 2 } });
     });
     if (ctx.references && ctx.references.length) {
-      content.push(B("References", { bold: true, fontSize: 10, margin: [0, 12, 0, 4] }));
+      content.push(B(sw ? "Marejeo" : "References", { bold: true, fontSize: 10, margin: [0, 12, 0, 4] }));
       ctx.references.forEach(t => content.push(B(t, { fontSize: 9, margin: [18, 0, 0, 3] })));
     }
     return {
       pageSize: "A4", pageOrientation: "landscape", pageMargins: [24, 24, 24, 28],
-      footer: (cur) => B(`${ctx.subject} Form ${ctx.formName} Scheme of Work ${ctx.year} – page ${cur}`, { alignment: "center", fontSize: 7, margin: [0, 8, 0, 0] }),
+      footer: (cur) => B(sw ? `${ctx.subject} Kidato cha ${formTxt} Andalio la Kazi ${ctx.year} – ukurasa ${cur}` : `${ctx.subject} Form ${ctx.formName} Scheme of Work ${ctx.year} – page ${cur}`, { alignment: "center", fontSize: 7, margin: [0, 8, 0, 0] }),
       defaultStyle: { fontSize: 7.2, lineHeight: 1.05 },
       styles: { title: { fontSize: 14, bold: true, alignment: "center", margin: [0, 0, 0, 6] }, th: { bold: true, color: "#FFFFFF", fillColor: "#2F5597", alignment: "center", fontSize: 7.2 }, sep: { bold: true, alignment: "center" } },
       content,
@@ -173,19 +186,24 @@
   function logbookDoc(ctx, pageOf) {
     // One row per specific learning activity; Main and Specific Competence cells merge within a page only
     pageOf = pageOf || {};
+    setLang(ctx.lang);
+    const sw = SW(), formTxt = sw ? FORM_SW[ctx.form] : ctx.formName;
     const DX = [450, 900, 600, 1500, 1700, 3000, 1000, 1000, 1200, 1800, 2248];
     const avail = 841.89 - 48, sum = DX.reduce((a, b) => a + b, 0);
     const widths = DX.map(x => x * avail / sum - 8.2);
     const th = (t, o = {}) => B(t, Object.assign({ bold: true, alignment: "center", fillColor: "#D9E2F3" }, o));
     const body = [
-      [th("S/n", { rowSpan: 2 }), th("Month", { rowSpan: 2 }), th("Week", { rowSpan: 2 }), th("Main Competence", { rowSpan: 2 }), th("Specific Competence", { rowSpan: 2 }),
+      sw ? [th("Na.", { rowSpan: 2 }), th("Mwezi", { rowSpan: 2 }), th("Wiki", { rowSpan: 2 }), th("Umahiri Mkuu", { rowSpan: 2 }), th("Umahiri Mahususi", { rowSpan: 2 }),
+        th("Shughuli Mahususi za Ujifunzaji", { rowSpan: 2 }), th("Tarehe", { colSpan: 2 }), "",
+        th("Sahihi ya mwalimu wa somo", { rowSpan: 2 }), th("Maoni na sahihi ya Mkuu wa Idara", { rowSpan: 2 }), th("Maoni na sahihi ya Mkuu wa Shule", { rowSpan: 2 })]
+      : [th("S/n", { rowSpan: 2 }), th("Month", { rowSpan: 2 }), th("Week", { rowSpan: 2 }), th("Main Competence", { rowSpan: 2 }), th("Specific Competence", { rowSpan: 2 }),
         th("Specific Learning Activities", { rowSpan: 2 }), th("Date", { colSpan: 2 }), "",
         th("Subject teacher signature", { rowSpan: 2 }), th("Head of department Comments & Sign", { rowSpan: 2 }), th("Head of school Comments & Sign", { rowSpan: 2 })],
-      ["", "", "", "", "", "", th("Started"), th("Completed"), "", "", ""]];
+      ["", "", "", "", "", "", th(sw ? "Ilianza" : "Started"), th(sw ? "Ilikamilika" : "Completed"), "", "", ""]];
     let sn = 0; const termRows = new Set();
     ctx.terms.forEach((term, ti) => {
       termRows.add(body.length);
-      body.push([B(`TERM ${term.name}`, { colSpan: 11, bold: true, alignment: "center", fillColor: "#F2F2F2" }), ...Array(10).fill("")]);
+      body.push([B(`${sw ? "MUHULA" : "TERM"} ${term.name}`, { colSpan: 11, bold: true, alignment: "center", fillColor: "#F2F2F2" }), ...Array(10).fill("")]);
       const { weeks } = termWeeks(term.cal);
       const items = place(term.rows, weeks, ctx.ppw).items;
       const id = i => `lt${ti}r${i}`;
@@ -204,16 +222,16 @@
     });
     return {
       pageSize: "A4", pageOrientation: "landscape", pageMargins: [24, 24, 24, 28],
-      footer: (cur) => B(`${ctx.subject} Form ${ctx.formName} Subject Log Book ${ctx.year} – page ${cur}`, { alignment: "center", fontSize: 7, margin: [0, 8, 0, 0] }),
+      footer: (cur) => B(sw ? `${ctx.subject} Kidato cha ${formTxt} Daftari la Kumbukumbu za Somo ${ctx.year} – ukurasa ${cur}` : `${ctx.subject} Form ${ctx.formName} Subject Log Book ${ctx.year} – page ${cur}`, { alignment: "center", fontSize: 7, margin: [0, 8, 0, 0] }),
       defaultStyle: { fontSize: 8.5 },
       content: [
-        B("SUBJECT LOG BOOK", { fontSize: 14, bold: true, alignment: "center", margin: [0, 0, 0, 4] }),
-        { text: [{ text: "NAME OF SCHOOL: ", bold: true }, ctx.school.toUpperCase()], alignment: "center", fontSize: 11, margin: [0, 0, 0, 4] },
+        B(sw ? "DAFTARI LA KUMBUKUMBU ZA SOMO" : "SUBJECT LOG BOOK", { fontSize: 14, bold: true, alignment: "center", margin: [0, 0, 0, 4] }),
+        { text: [{ text: sw ? "JINA LA SHULE: " : "NAME OF SCHOOL: ", bold: true }, ctx.school.toUpperCase()], alignment: "center", fontSize: 11, margin: [0, 0, 0, 4] },
         { columns: [
-          { width: "20%", text: [{ text: "SUBJECT: ", bold: true }, ctx.subject] },
-          { width: "20%", text: [{ text: "CLASS/FORM: ", bold: true }, `Form ${ctx.formName}`] },
-          { width: "15%", text: [{ text: "YEAR: ", bold: true }, String(ctx.year)] },
-          { width: "45%", text: [{ text: "TEACHER'S NAME: ", bold: true }, ctx.teacher] }], fontSize: 9.5, margin: [0, 0, 0, 6] },
+          { width: "20%", text: [{ text: sw ? "SOMO: " : "SUBJECT: ", bold: true }, ctx.subject] },
+          { width: "20%", text: [{ text: sw ? "KIDATO: " : "CLASS/FORM: ", bold: true }, sw ? `Kidato cha ${formTxt}` : `Form ${ctx.formName}`] },
+          { width: "15%", text: [{ text: sw ? "MWAKA: " : "YEAR: ", bold: true }, String(ctx.year)] },
+          { width: "45%", text: [{ text: sw ? "JINA LA MWALIMU: " : "TEACHER'S NAME: ", bold: true }, ctx.teacher] }], fontSize: 9.5, margin: [0, 0, 0, 6] },
         { table: { headerRows: 2, dontBreakRows: true, widths, heights: (i) => (i > 1 && !termRows.has(i)) ? 28 : undefined, body }, layout: { hLineWidth: () => 0.5, vLineWidth: () => 0.5 } },
       ],
     };
@@ -257,6 +275,6 @@
   }
 
 
-  const api = { MONTHS, parse, fmt, iso, termWeeks, separators, place, weekLabel, monthLabel, defaultRemark, fullRef, schemeDocStable, logbookDocStable, schemeDoc, logbookDoc, lessonDoc, examLabelFor };
+  const api = { MONTHS: MONTHS_EN, setLang, parse, fmt, iso, termWeeks, separators, place, weekLabel, monthLabel, defaultRemark, fullRef, schemeDocStable, logbookDocStable, schemeDoc, logbookDoc, lessonDoc, examLabelFor };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Core = api;
 })(typeof window !== "undefined" ? window : globalThis);
