@@ -144,7 +144,7 @@
     $$(".err").forEach(e => { e.hidden = true; });
     renderSteps();
     clearInterval(pollTimer);
-    if (n === 3) { renderWaiting(); pollTimer = setInterval(poll, order && order.azam ? 5000 : 15000); }
+    if (n === 3) { renderWaiting(); pollTimer = setInterval(poll, order && order.azam ? 5000 : 8000); }
     if (n === 2 && data && !$("#azPhone").value) $("#azPhone").value = data.phone || "";
     if (n === 4) renderConfirmed();
     if (n === 1) renderPreview();
@@ -195,6 +195,8 @@
       order = { id: res.id, phone: data.phone, txn: txn.toUpperCase(), subject: data.subject, form: data.form, term: data.term, status: "pending" };
       store.set("ip:order", order);
       go(3);
+      if (res.status === "confirmed") poll();  // the Airtel SMS was already in: open the downloads at once
+      else setTimeout(poll, 4000);              // the SMS often arrives a few seconds after the customer
     } catch (e) { showErr(sec, t().errNet); }
     finally { btn.disabled = false; }
   });
