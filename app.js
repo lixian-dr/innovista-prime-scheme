@@ -18,7 +18,7 @@
       district: "Halmashauri / Wilaya", pickDistrict: "Chagua wilaya", regionFirst: "Chagua mkoa kwanza", school: "Shule yako",
       subject: "Somo", form: "Kidato", term: "Muhula", periods: "Vipindi kwa wiki",
       forms: ["Kidato cha I", "Kidato cha II", "Kidato cha III", "Kidato cha IV"], terms: { ALL: "Mwaka mzima", I: "Muhula wa I", II: "Muhula wa II" },
-      ppwPh: "Ukiacha wazi: idadi ya syllabus", calNote: "Tarehe za wiki zinafuata kalenda ya mihula ya 2027 (Waraka wa Elimu Na. 04 wa 2026), pamoja na majaribio, likizo fupi na mitihani.",
+      calNote: "Tarehe za wiki zinafuata kalenda ya mihula ya 2027 (Waraka wa Elimu Na. 04 wa 2026), pamoja na majaribio, likizo fupi na mitihani.",
       make: "Tengeneza hakiki (bure)", loading: "Inatengeneza…",
       errFill: "Jaza jina, namba ya simu, mkoa, wilaya na shule.", errPhone: "Namba ya simu si sahihi. Mfano: 0712 345 678.", errPeriods: "Vipindi kwa wiki viwe kati ya 1 na 12.", errNet: "Imeshindikana kuunganisha. Angalia intaneti ujaribu tena.",
       ready: "Hakiki ya scheme yako", month: "Mwezi", week: "Wiki",
@@ -52,7 +52,7 @@
       district: "Council / District", pickDistrict: "Select district", regionFirst: "Select a region first", school: "Your school",
       subject: "Subject", form: "Form", term: "Term", periods: "Periods per week",
       forms: ["Form I", "Form II", "Form III", "Form IV"], terms: { ALL: "Whole year", I: "Term I", II: "Term II" },
-      ppwPh: "Leave blank: syllabus number", calNote: "Week dates follow the 2027 term calendar (Education Circular No. 04 of 2026), including tests, the short break and examinations.",
+      calNote: "Week dates follow the 2027 term calendar (Education Circular No. 04 of 2026), including tests, the short break and examinations.",
       make: "Generate preview (free)", loading: "Generating…",
       errFill: "Fill in your name, phone number, region, district and school.", errPhone: "The phone number is not valid. Example: 0712 345 678.", errPeriods: "Periods per week must be between 1 and 12.", errNet: "Could not connect. Check your internet and try again.",
       ready: "Preview of your scheme", month: "Month", week: "Week",
@@ -123,7 +123,6 @@
     const r = $("#region"), rv = r.value; r.options[0] ? (r.options[0].text = T.pickRegion) : null; r.value = rv;
     fillDistricts(true);
     $("#lipa").textContent = PAY_NUMBER;
-    $("#f [name=ppw]").placeholder = T.ppwPh;
     renderSteps(); if (step === 1) renderPreview(); if (step === 3) renderWaiting(); if (step === 4) renderConfirmed();
   }
   // Some subjects start later (Literature in English: Forms III–IV only)
@@ -173,11 +172,9 @@
     fd.district = $("#district").value;
     if (!fd.name.trim() || !fd.phone.trim() || !fd.region || !fd.district || !fd.school.trim()) return showErr(sec, t().errFill);
     if (!validPhone(fd.phone)) return showErr(sec, t().errPhone);
-    const ppw = Number(fd.ppw);
-    if (fd.ppw !== "" && !(ppw >= 1 && ppw <= 12)) return showErr(sec, t().errPeriods);
     const btn = $("button[type=submit]", sec); btn.disabled = true; btn.textContent = t().loading;
     try {
-      const q = new URLSearchParams({ subject: fd.subject, form: fd.form, term: fd.term }); if (fd.ppw !== "") q.set("ppw", ppw);
+      const q = new URLSearchParams({ subject: fd.subject, form: fd.form, term: fd.term }); // periods per week: always the syllabus number
       const r = await fetch("/api/preview?" + q); if (!r.ok) throw new Error();
       preview = await r.json();
       data = { name: fd.name.trim(), phone: fd.phone.trim(), region: fd.region, district: fd.district, school: fd.school.trim(), subject: fd.subject, form: fd.form, term: fd.term, ppw: preview.ppw };
@@ -304,7 +301,7 @@
   const draft = store.get("ip:draft");
   if (draft) {
     const f = $("#f");
-    ["name", "phone", "school", "subject", "ppw"].forEach(k => { if (draft[k] != null) f.elements[k].value = draft[k]; });
+    ["name", "phone", "school", "subject"].forEach(k => { if (draft[k] != null) f.elements[k].value = draft[k]; });
     $("#region").value = draft.region || ""; fillDistricts(false); $("#district").value = draft.district || "";
   }
   paint();
