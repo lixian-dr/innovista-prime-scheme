@@ -44,7 +44,7 @@ Vercel Environment Variables (never in the code):
 | `AZAMPAY_ENV` | `sandbox` (later `live`) |
 | `AZAMPAY_APP_NAME`, `AZAMPAY_CLIENT_ID`, `AZAMPAY_CLIENT_SECRET` | From the AzamPay portal |
 | `AZAMPAY_API_KEY` | The portal's API key / token, if shown |
-| `AZAMPAY_CALLBACK_KEY` | Random text; the portal's Callback URL is `https://innovista-prime-scheme.vercel.app/api/azampay/callback?k=<this>` |
+| `AZAMPAY_CALLBACK_KEY` | Random text; the portal's Callback URL is `https://scheme.innovistaprime.com/api/azampay/callback?k=<this>` |
 | `AZAMPAY_CALLBACK_PASSWORD` | Optional: only if AzamPay gives a callback password |
 | `SOW_SERVER_KEY` | Same value as `server_key` in the private table `sow_secrets` |
 
@@ -54,7 +54,7 @@ Database (migration `sow_azam_payments`): columns `pay_method`, `provider`, `pay
 ## Automatic confirmation from Airtel Money SMS
 
 The owner's Android phone (line 0692 219 480) runs the free app **SMS to URL Forwarder** (F-Droid, `tech.bogomolov.incomingsmsgateway`),
-set to forward SMS from `AirtelMoney` to `https://innovista-prime-scheme.vercel.app/api/sms?k=<sms_key>`.
+set to forward SMS from `AirtelMoney` to `https://scheme.innovistaprime.com/api/sms?k=<sms_key>`.
 `api/sms.js` reads "Umepokea …" messages (`api/_lib/airtelsms.js`: amount, transaction ID, sender) and calls `sow_sms_in`,
 which checks the key against `sow_secrets.sms_key`, saves the payment once in `sow_sms`, and confirms the pending order whose
 transaction ID matches (dots and spaces ignored) when the amount is at least the price. `sow_create_order` also checks `sow_sms`

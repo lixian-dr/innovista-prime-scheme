@@ -1,5 +1,5 @@
 // AzamPay calls this (HTTP POST) when a payment finishes.
-// Callback URL on the portal: https://innovista-prime-scheme.vercel.app/api/azampay/callback?k=<AZAMPAY_CALLBACK_KEY>
+// Callback URL on the portal: https://scheme.innovistaprime.com/api/azampay/callback?k=<AZAMPAY_CALLBACK_KEY>
 // Safety: the secret ?k= must match; the order must be a pending AzamPay order; the amount must be at least the price.
 const crypto = require("crypto");
 const { rpc } = require("../_lib/shop.js");

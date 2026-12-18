@@ -1,0 +1,5 @@
+{
+  "redirects": [
+    { "source": "/((?!api/).*)", "has": [{ "type": "host", "value": "innovista-prime-scheme.vercel.app" }], "destination": "https://scheme.innovistaprime.com/$1", "permanent": true }
+  ]
+}

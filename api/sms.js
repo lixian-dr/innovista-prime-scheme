@@ -1,6 +1,6 @@
 // Receives Airtel Money SMS forwarded from the owner's Android phone by the app "SMS to URL Forwarder"
 // (F-Droid: tech.bogomolov.incomingsmsgateway). URL on the phone:
-//   https://innovista-prime-scheme.vercel.app/api/sms?k=<sms_key from the private table sow_secrets>
+//   https://scheme.innovistaprime.com/api/sms?k=<sms_key from the private table sow_secrets>
 // The database function sow_sms_in checks the key, saves the payment once, and confirms a pending order
 // whose transaction ID matches and whose amount is at least the price. Customers then see the download buttons.
 const { rpc } = require("./_lib/shop.js");
