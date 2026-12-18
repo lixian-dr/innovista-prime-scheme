@@ -50,3 +50,13 @@ Vercel Environment Variables (never in the code):
 
 Database (migration `sow_azam_payments`): columns `pay_method`, `provider`, `pay_ref`, `pay_note`; table `sow_secrets`
 (no direct access); functions `sow_azam_create` and `sow_azam_result`, which refuse to run without the server key.
+
+## Automatic confirmation from Airtel Money SMS
+
+The owner's Android phone (line 0692 219 480) runs the free app **SMS to URL Forwarder** (F-Droid, `tech.bogomolov.incomingsmsgateway`),
+set to forward SMS from `AirtelMoney` to `https://innovista-prime-scheme.vercel.app/api/sms?k=<sms_key>`.
+`api/sms.js` reads "Umepokea …" messages (`api/_lib/airtelsms.js`: amount, transaction ID, sender) and calls `sow_sms_in`,
+which checks the key against `sow_secrets.sms_key`, saves the payment once in `sow_sms`, and confirms the pending order whose
+transaction ID matches (dots and spaces ignored) when the amount is at least the price. `sow_create_order` also checks `sow_sms`
+right away, so an SMS that arrives before the customer submits still counts. A short payment is not confirmed; it gets a note for
+the owner. Everything else (admin page, manual confirm/reject) is unchanged.
