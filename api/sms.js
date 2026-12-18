@@ -17,6 +17,12 @@ module.exports = async (req, res) => {
   const from = String(body.from || body.sender || "");
   const text = String(body.text || body.message || body.msg || body.body || "");
 
+  // Check the key on every message, so the phone app's TEST button shows a wrong key as an error
+  let keyOk = false;
+  try { keyOk = await rpc("sow_sms_key_ok", { p_key: key }); } catch (e) { res.status(502).json({ error: "db" }); return; }
+  if (keyOk !== true) { console.log("sms: wrong key"); res.status(401).json({ error: "unauthorized" }); return; }
+  console.log(`sms: received from=${from.slice(0, 20)} len=${text.length}`);
+
   // Only the AirtelMoney sender counts (the phone app should also be set to forward only "AirtelMoney").
   if (from && !/airtel/i.test(from)) { res.status(200).json({ ok: true, ignored: "sender" }); return; }
   const p = parseAirtelSms(text);
