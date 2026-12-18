@@ -1,6 +1,6 @@
 # Scheme of Work – Innovista Prime
 
-Public page where any O-Level teacher makes a 2027 Scheme of Work (Biology, Chemistry, Physics, Mathematics, English, Kiswahili, History, Geography, Historia ya Tanzania na Maadili, Computer Science, Bible Knowledge, Business Studies, Literature in English (Forms III–IV only); Forms I–IV):
+Public page where any O-Level teacher makes a 2027 Scheme of Work (Biology, Chemistry, Physics, Mathematics, English, Kiswahili, History, Geography, Historia ya Tanzania na Maadili, Computer Science, Bible Knowledge, Business Studies, Literature in English and Fasihi ya Kiswahili (Forms III–IV only); Forms I–IV):
 fill in details → free 3-row preview → pay TSh 2,000 by Airtel Money to 0692 219 480 (Bahame Njogoma) and enter the transaction ID → the owner confirms →
 the teacher downloads the Scheme of Work PDF and a free Subject Log Book PDF. Kiswahili and English.
 
