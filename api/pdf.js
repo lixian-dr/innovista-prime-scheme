@@ -5,7 +5,7 @@ const vfs = require("pdfmake/build/vfs_fonts.js");
 const { Core, YEAR, FNAME, SYLLABUS, check, ctxFor, rpc } = require("./_lib/shop.js");
 const FSW = { I: "Kwanza", II: "Pili", III: "Tatu", IV: "Nne" };
 function docName(order, kind) {
-  if (SYLLABUS.subjects[order.subject].lang === "sw") return `${order.subject} Kidato cha ${FSW[order.form]} ${kind === "logbook" ? "Daftari la Kumbukumbu za Somo" : "Andalio la Kazi"} ${YEAR}`;
+  if (SYLLABUS.subjects[order.subject].lang === "sw") return `${order.subject} Kidato cha ${FSW[order.form]} ${kind === "logbook" ? "Daftari la Kumbukumbu za Somo" : "Azimio la Kazi"} ${YEAR}`;
   return `${order.subject} Form ${FNAME[order.form]} ${kind === "logbook" ? "Subject Log Book" : "Scheme of Work"} ${YEAR}`;
 }
 

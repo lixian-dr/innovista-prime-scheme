@@ -141,7 +141,7 @@
       "Mbinu za Ufundishaji na Ujifunzaji", "Zana/Vifaa vya Ufundishaji na Ujifunzaji", "Zana za Upimaji", "Marejeo", "Maoni"]
       : ["Main Competence", "Specific Competences", "Main Learning Activities", "Specific Learning Activities", "Month", "Week", "No. of Periods",
       "Teaching and Learning Methods", "Teaching and Learning Resources", "Assessment Tools", "References", "Remarks"];
-    const content = coverContent(Object.assign({ formSw: FORM_SW[ctx.form] }, ctx), sw ? "ANDALIO LA KAZI" : "SCHEME OF WORK");
+    const content = coverContent(Object.assign({ formSw: FORM_SW[ctx.form] }, ctx), sw ? "AZIMIO LA KAZI" : "SCHEME OF WORK");
     ctx.terms.forEach((term, ti) => {
       const { weeks } = termWeeks(term.cal);
       const pl = place(term.rows, weeks, ctx.ppw);
@@ -165,7 +165,7 @@
           B(r.p, { alignment: "center" }), B(r.meth), m("res"), B(r.tool), B(fullRef(r.ref, ctx.bookApa, ctx.syllabusApa)), B(r.remark || "")]);
       });
       content.push(
-        B(sw ? "ANDALIO LA KAZI" : "SCHEME OF WORK", { style: "title", pageBreak: ti > 0 ? "before" : undefined }),
+        B(sw ? "AZIMIO LA KAZI" : "SCHEME OF WORK", { style: "title", pageBreak: ti > 0 ? "before" : undefined }),
         { columns: [
           { width: "42%", text: [{ text: sw ? "Jina la Shule: " : "Name of School: ", bold: true }, ctx.school] },
           { width: "33%", text: [{ text: sw ? "Jina la Mwalimu: " : "Teacher's Name: ", bold: true }, ctx.teacher] },
@@ -182,7 +182,7 @@
     }
     return {
       pageSize: "A4", pageOrientation: "landscape", pageMargins: [24, 24, 24, 28],
-      footer: (cur) => cur === 1 ? null : B(sw ? `${ctx.subject} Kidato cha ${formTxt} Andalio la Kazi ${ctx.year} – ukurasa ${cur - 1}` : `${ctx.subject} Form ${ctx.formName} Scheme of Work ${ctx.year} – page ${cur - 1}`, { alignment: "center", fontSize: 7, margin: [0, 8, 0, 0] }),
+      footer: (cur) => cur === 1 ? null : B(sw ? `${ctx.subject} Kidato cha ${formTxt} Azimio la Kazi ${ctx.year} – ukurasa ${cur - 1}` : `${ctx.subject} Form ${ctx.formName} Scheme of Work ${ctx.year} – page ${cur - 1}`, { alignment: "center", fontSize: 7, margin: [0, 8, 0, 0] }),
       background: coverFrame,
       defaultStyle: { fontSize: 7.2, lineHeight: 1.05 },
       styles: { title: { fontSize: 14, bold: true, alignment: "center", margin: [0, 0, 0, 6] }, th: { bold: true, color: "#FFFFFF", fillColor: "#2F5597", alignment: "center", fontSize: 7.2 }, sep: { bold: true, alignment: "center" } },
