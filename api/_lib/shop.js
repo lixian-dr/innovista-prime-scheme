@@ -25,7 +25,7 @@ function ctxFor(o) {
   const S = SYLLABUS.subjects[o.subject], F = S.forms[o.form];
   const ppw = Number(o.ppw) > 0 ? Number(o.ppw) : F.ppw;
   return {
-    school: o.school, teacher: o.name, subject: o.subject, lang: S.lang || "en", year: YEAR, form: o.form, formName: FNAME[o.form], ppw,
+    school: o.school, teacher: o.name, region: o.region || "", subject: o.subject, lang: S.lang || "en", year: YEAR, form: o.form, formName: FNAME[o.form], ppw,
     terms: TERMS[o.term].map(n => ({ name: n, cal: CAL[n], rows: F.rows.filter(r => r.term === n) })),
     references: [S.syllabusApa, F.apa].filter(Boolean), bookApa: F.apa, syllabusApa: S.syllabusApa,
   };

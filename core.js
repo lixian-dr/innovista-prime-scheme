@@ -102,6 +102,32 @@
     return bookApa.includes("(Rev. ed.)") ? bookApa.replace("(Rev. ed.)", `(Rev. ed., ${pg})`) : bookApa.replace(/\. (Tanzania Institute of Education\.)$/, ` (${pg}). $1`);
   }
 
+  // ---------- cover page (scheme of work and log book) ----------
+  // Headings centred (government, council, school, title); the details below sit on the left, one per line.
+  function coverContent(ctx, title) {
+    const sw = SW();
+    const gov = sw ? ["JAMHURI YA MUUNGANO WA TANZANIA", "OFISI YA WAZIRI MKUU", "TAWALA ZA MIKOA NA SERIKALI ZA MITAA"]
+      : ["THE UNITED REPUBLIC OF TANZANIA", "PRIME MINISTER'S OFFICE", "REGIONAL ADMINISTRATION AND LOCAL GOVERNMENT"];
+    const out = [{ text: gov.join("\n"), alignment: "center", bold: true, fontSize: 12, lineHeight: 1.25, characterSpacing: 0.6, margin: [0, 30, 0, 0] }];
+    if (ctx.council) out.push(B(String(ctx.council).toUpperCase(), { alignment: "center", bold: true, fontSize: 12, characterSpacing: 0.6, margin: [0, 8, 0, 0] }));
+    out.push(B(String(ctx.school || "").toUpperCase(), { alignment: "center", bold: true, fontSize: 20, color: "#1D3557", characterSpacing: 1, margin: [0, 8, 0, 0] }));
+    if (ctx.region) out.push(B(ctx.region, { alignment: "center", fontSize: 11, color: "#444444", margin: [0, 2, 0, 0] }));
+    out.push({ canvas: [{ type: "line", x1: 0, y1: 0, x2: 470, y2: 0, lineWidth: 1.6, lineColor: "#1D3557" }], alignment: "center", margin: [0, 14, 0, 14] });
+    out.push(B(title, { alignment: "center", bold: true, fontSize: 30, color: "#1D3557", characterSpacing: 2, margin: [0, 0, 0, 20] }));
+    const terms = (ctx.terms || []).map(t => t.name);
+    const termTxt = terms.length > 1 ? (sw ? "Muhula wa I na Muhula wa II" : "Term I and Term II") : (sw ? `Muhula wa ${terms[0] || "I"}` : `Term ${terms[0] || "I"}`);
+    const rows = sw
+      ? [["Somo", ctx.subject], ["Kidato", ctx.formSw ? `Kidato cha ${ctx.formSw}` : ctx.formName], ["Mwaka", ctx.year], ["Mihula", termTxt], ["Mwalimu wa Somo", ctx.teacher]]
+      : [["Subject", ctx.subject], ["Form", ctx.formName], ["Year", ctx.year], ["Terms", termTxt], ["Subject Teacher", ctx.teacher]];
+    rows.forEach(([k, v], i) => out.push({ text: [{ text: k.toUpperCase() + ": ", bold: true, color: "#1D3557" }, String(v == null ? "" : v)],
+      fontSize: 14, margin: [40, i ? 20 : 10, 0, 0], pageBreak: i === rows.length - 1 ? "after" : undefined }));
+    return out;
+  }
+  // a double frame on the cover page only; later pages count from 1
+  const coverFrame = (cur, size) => cur === 1 ? { canvas: [
+    { type: "rect", x: 16, y: 16, w: size.width - 32, h: size.height - 32, lineWidth: 2.2, lineColor: "#1D3557" },
+    { type: "rect", x: 24, y: 24, w: size.width - 48, h: size.height - 48, lineWidth: 0.7, lineColor: "#1D3557" }] } : null;
+
   function schemeDoc(ctx, pageOf) {
     // ctx: {school, teacher, subject, year, form, ppw, terms:[{name, cal, rows}], references:[], bookApa, syllabusApa}
     // pageOf: {rowId: pageNumber} from a previous layout pass, so merged cells never run across a page break
@@ -115,7 +141,7 @@
       "Mbinu za Ufundishaji na Ujifunzaji", "Zana/Vifaa vya Ufundishaji na Ujifunzaji", "Zana za Upimaji", "Marejeo", "Maoni"]
       : ["Main Competence", "Specific Competences", "Main Learning Activities", "Specific Learning Activities", "Month", "Week", "No. of Periods",
       "Teaching and Learning Methods", "Teaching and Learning Resources", "Assessment Tools", "References", "Remarks"];
-    const content = [];
+    const content = coverContent(Object.assign({ formSw: FORM_SW[ctx.form] }, ctx), sw ? "ANDALIO LA KAZI" : "SCHEME OF WORK");
     ctx.terms.forEach((term, ti) => {
       const { weeks } = termWeeks(term.cal);
       const pl = place(term.rows, weeks, ctx.ppw);
@@ -156,7 +182,8 @@
     }
     return {
       pageSize: "A4", pageOrientation: "landscape", pageMargins: [24, 24, 24, 28],
-      footer: (cur) => B(sw ? `${ctx.subject} Kidato cha ${formTxt} Andalio la Kazi ${ctx.year} – ukurasa ${cur}` : `${ctx.subject} Form ${ctx.formName} Scheme of Work ${ctx.year} – page ${cur}`, { alignment: "center", fontSize: 7, margin: [0, 8, 0, 0] }),
+      footer: (cur) => cur === 1 ? null : B(sw ? `${ctx.subject} Kidato cha ${formTxt} Andalio la Kazi ${ctx.year} – ukurasa ${cur - 1}` : `${ctx.subject} Form ${ctx.formName} Scheme of Work ${ctx.year} – page ${cur - 1}`, { alignment: "center", fontSize: 7, margin: [0, 8, 0, 0] }),
+      background: coverFrame,
       defaultStyle: { fontSize: 7.2, lineHeight: 1.05 },
       styles: { title: { fontSize: 14, bold: true, alignment: "center", margin: [0, 0, 0, 6] }, th: { bold: true, color: "#FFFFFF", fillColor: "#2F5597", alignment: "center", fontSize: 7.2 }, sep: { bold: true, alignment: "center" } },
       content,
@@ -222,9 +249,11 @@
     });
     return {
       pageSize: "A4", pageOrientation: "landscape", pageMargins: [24, 24, 24, 28],
-      footer: (cur) => B(sw ? `${ctx.subject} Kidato cha ${formTxt} Daftari la Kumbukumbu za Somo ${ctx.year} – ukurasa ${cur}` : `${ctx.subject} Form ${ctx.formName} Subject Log Book ${ctx.year} – page ${cur}`, { alignment: "center", fontSize: 7, margin: [0, 8, 0, 0] }),
+      footer: (cur) => cur === 1 ? null : B(sw ? `${ctx.subject} Kidato cha ${formTxt} Daftari la Kumbukumbu za Somo ${ctx.year} – ukurasa ${cur - 1}` : `${ctx.subject} Form ${ctx.formName} Subject Log Book ${ctx.year} – page ${cur - 1}`, { alignment: "center", fontSize: 7, margin: [0, 8, 0, 0] }),
+      background: coverFrame,
       defaultStyle: { fontSize: 8.5 },
       content: [
+        ...coverContent(Object.assign({ formSw: FORM_SW[ctx.form] }, ctx), sw ? "DAFTARI LA KUMBUKUMBU ZA SOMO" : "SUBJECT LOG BOOK"),
         B(sw ? "DAFTARI LA KUMBUKUMBU ZA SOMO" : "SUBJECT LOG BOOK", { fontSize: 14, bold: true, alignment: "center", margin: [0, 0, 0, 4] }),
         { text: [{ text: sw ? "JINA LA SHULE: " : "NAME OF SCHOOL: ", bold: true }, ctx.school.toUpperCase()], alignment: "center", fontSize: 11, margin: [0, 0, 0, 4] },
         { columns: [
