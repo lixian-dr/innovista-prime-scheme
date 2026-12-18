@@ -25,6 +25,11 @@ const layout = doc => render(doc).then(() => undefined);
 async function build(order, kind) {
   const ctx = ctxFor(order);
   const doc = kind === "logbook" ? await Core.logbookDocStable(ctx, layout) : await Core.schemeDocStable(ctx, layout);
+  // Lock the file: it opens and prints normally, but editing, copying text and converting are not allowed.
+  // The owner password is random and thrown away, so nobody (not even we) can unlock it later.
+  doc.version = "1.7ext3";  // AES-256 encryption
+  doc.ownerPassword = require("crypto").randomBytes(24).toString("hex");
+  doc.permissions = { printing: "highResolution", modifying: false, copying: false, annotating: false, fillingForms: false, contentAccessibility: true, documentAssembly: false };
   doc.info = { title: docName(order, kind), author: "Innovista Prime", creator: "Innovista Prime" };
   return render(doc);
 }
