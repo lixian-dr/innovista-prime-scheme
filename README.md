@@ -1,7 +1,7 @@
 # Scheme of Work – Innovista Prime
 
 Public page where any O-Level teacher makes a 2027 Scheme of Work (Biology, Chemistry, Physics, Mathematics, Forms I–IV):
-fill in details → free 3-row preview → pay TSh 2,000 by Airtel Lipa Namba and enter the transaction ID → the owner confirms →
+fill in details → free 3-row preview → pay TSh 2,000 by Airtel Money to 0692 219 480 (Bahame Njogoma) and enter the transaction ID → the owner confirms →
 the teacher downloads the Scheme of Work PDF and a free Subject Log Book PDF. Kiswahili and English.
 
 ## Files
@@ -35,7 +35,7 @@ Optional second way to pay, shown on the payment step only when the AzamPay sett
 Flow: `api/azampay/start` creates an order (`txn` = `AZP-…`, `pay_method` = `azampay`) and sends the payment request to the
 customer's phone → AzamPay calls `api/azampay/callback?k=…` → `sow_azam_result` confirms the order only if it is a pending
 AzamPay order and the amount is at least the price → the page (polling `sow_lookup`) shows the download buttons.
-The Lipa Namba flow and the admin page are unchanged; the owner can still confirm or reject any order by hand.
+The Airtel Money flow (it replaced the old Lipa Namba, which was closed in Dec 2026) and the admin page are unchanged; the owner can still confirm or reject any order by hand.
 
 Vercel Environment Variables (never in the code):
 

@@ -1,9 +1,9 @@
 // Innovista Prime – Scheme of Work shop (public page)
-// Flow: details → free preview (api/preview) → pay by Lipa Namba + transaction ID (sow_create_order)
+// Flow: details → free preview (api/preview) → pay by Airtel Money + transaction ID (sow_create_order)
 //       → waiting (polls sow_lookup) → confirmed: download scheme and logbook PDFs (api/pdf with the order's secret token).
 (function () {
   "use strict";
-  const LIPA_NAMBA = "1902660"; // Airtel Lipa Namba ya Bahamefoundation
+  const PAY_NUMBER = "0692 219 480"; // Airtel Money ya Bahame Njogoma (Lipa Namba ya zamani imefungwa)
   const SB_URL = "https://fdfezzqqzdqoxbkweffo.supabase.co";
   const SB_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZkZmV6enFxemRxb3hia3dlZmZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNTU2MTcsImV4cCI6MjExMTgzMTYxN30.VippVTQv1sUvDT36VPgmgA87w7srEnhac519sxdwPyY";
 
@@ -24,7 +24,7 @@
       ready: "Hakiki ya scheme yako", month: "Mwezi", week: "Wiki",
       previewNote: (n) => `Hii ni mistari 3 kati ya ${n}. PDF kamili ina mistari yote, pamoja na majaribio, likizo na mitihani, na logbook ya bure.`,
       edit: "Badilisha taarifa", payBtn: "Lipia PDF kamili – TSh 2,000", payTitle: "Lipia TSh 2,000", payName: "Jina litakaloonekana", amount: "Kiasi",
-      payHow: "Lipa kwa Lipa Namba hapo juu kupitia Airtel Money au mtandao wako. Ukipokea SMS ya uthibitisho, nakili namba ya muamala (Transaction ID) na uiweke hapa chini.",
+      payHow: "Tuma TSh 2,000 kwenye namba ya Airtel Money hapo juu (unaweza kutuma kutoka mtandao wowote). Hakikisha jina linalotokea ni Bahame Njogoma. Ukipokea SMS ya uthibitisho, nakili namba ya muamala (Transaction ID) na uiweke hapa chini.",
       txn: "Namba ya muamala", send: "Tuma ombi", back: "Rudi",
       errTxn: "Weka namba ya muamala kama ilivyo kwenye SMS.", errUsed: "Namba hii ya muamala imeshatumika. Kama ni yako, tumia \"Pakua tena\".", errMany: "Una maombi mengi yanayosubiri. Wasiliana nasi WhatsApp.", errInvalid: "Baadhi ya taarifa si sahihi. Rudi ukague fomu.",
       doneTitle: "Ombi lako limepokelewa", status: "Hali ya ombi:", pending: "Inasubiri uthibitisho",
@@ -36,9 +36,9 @@
       errLook: "Hatukupata oda yenye taarifa hizo. Hakikisha namba ya simu na namba ya muamala ni sahihi.",
       stOk: "Imethibitishwa · tayari kupakua", stWait: "Inasubiri uthibitisho wa malipo", stNo: "Malipo hayakuthibitishwa. Wasiliana nasi WhatsApp.",
       azHow: "Lipa moja kwa moja: chagua mtandao wako, kisha thibitisha malipo kwa PIN kwenye simu yako. PDF itafunguka yenyewe.",
-      azNet: "Mtandao", azPhone: "Namba ya simu ya kulipia", azPay: "Lipa TSh 2,000 sasa", azOr: "au lipa kwa Lipa Namba",
+      azNet: "Mtandao", azPhone: "Namba ya simu ya kulipia", azPay: "Lipa TSh 2,000 sasa", azOr: "au tuma kwa Airtel Money",
       azSandbox: "Hali ya majaribio (sandbox): hakuna pesa halisi itakayokatwa.", azBusy: "Inatuma ombi…",
-      azFail: "Ombi la malipo halikufika. Jaribu tena au tumia Lipa Namba hapa chini.",
+      azFail: "Ombi la malipo halikufika. Jaribu tena au tuma kwa Airtel Money hapa chini.",
       azText: (o) => `Tumetuma ombi la malipo kwenye simu yako. Weka PIN kuthibitisha. Oda ${o.txn} (${o.sum}) itathibitishwa yenyewe, na vitufe vya kupakua vitatokea.`,
     },
     en: {
@@ -57,7 +57,7 @@
       ready: "Preview of your scheme", month: "Month", week: "Week",
       previewNote: (n) => `This shows 3 of ${n} rows. The full PDF has every row, with tests, breaks and exams, plus a free logbook.`,
       edit: "Edit details", payBtn: "Pay for full PDF – TSh 2,000", payTitle: "Pay TSh 2,000", payName: "Name shown", amount: "Amount",
-      payHow: "Pay to the Lipa Namba above with Airtel Money or your network. When you get the confirmation SMS, copy the transaction ID and enter it below.",
+      payHow: "Send TSh 2,000 to the Airtel Money number above (you can send from any network). Check that the name shown is Bahame Njogoma. When you get the confirmation SMS, copy the transaction ID and enter it below.",
       txn: "Transaction ID", send: "Send request", back: "Back",
       errTxn: "Enter the transaction ID exactly as in the SMS.", errUsed: "This transaction ID has already been used. If it is yours, use \"Download again\".", errMany: "You have many requests waiting. Contact us on WhatsApp.", errInvalid: "Some details are not valid. Go back and check the form.",
       doneTitle: "Your request has been received", status: "Request status:", pending: "Awaiting confirmation",
@@ -69,9 +69,9 @@
       errLook: "No order found with those details. Check your phone number and transaction ID.",
       stOk: "Confirmed · ready to download", stWait: "Awaiting payment confirmation", stNo: "Payment was not confirmed. Contact us on WhatsApp.",
       azHow: "Pay directly: choose your network, then confirm the payment with your PIN on your phone. The PDF opens by itself.",
-      azNet: "Network", azPhone: "Phone number to pay from", azPay: "Pay TSh 2,000 now", azOr: "or pay by Lipa Namba",
+      azNet: "Network", azPhone: "Phone number to pay from", azPay: "Pay TSh 2,000 now", azOr: "or send by Airtel Money",
       azSandbox: "Test mode (sandbox): no real money will be taken.", azBusy: "Sending request…",
-      azFail: "The payment request did not go through. Try again or use the Lipa Namba below.",
+      azFail: "The payment request did not go through. Try again or send by Airtel Money below.",
       azText: (o) => `We sent a payment request to your phone. Enter your PIN to confirm. Order ${o.txn} (${o.sum}) will be confirmed by itself, and the download buttons will appear.`,
     },
   };
@@ -108,7 +108,7 @@
     const m = $("#termSel"), mv = m.value || "ALL"; m.innerHTML = ""; ["ALL", "I", "II"].forEach(c => m.add(new Option(T.terms[c], c))); m.value = mv;
     const r = $("#region"), rv = r.value; r.options[0] ? (r.options[0].text = T.pickRegion) : null; r.value = rv;
     fillDistricts(true);
-    $("#lipa").textContent = LIPA_NAMBA;
+    $("#lipa").textContent = PAY_NUMBER;
     $("#f [name=ppw]").placeholder = T.ppwPh;
     renderSteps(); if (step === 1) renderPreview(); if (step === 3) renderWaiting(); if (step === 4) renderConfirmed();
   }
