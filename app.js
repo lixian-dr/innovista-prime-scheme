@@ -104,7 +104,7 @@
     $("#points").innerHTML = T.points.map(p => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span></span></li>`).join("");
     $$("#points span").forEach((s, i) => { s.textContent = T.points[i]; });
     // selects whose labels depend on language
-    const f = $("#formSel"), fv = f.value || "I"; f.innerHTML = ""; FORM_CODES.forEach((c, i) => f.add(new Option(T.forms[i], c))); f.value = fv;
+    const f = $("#formSel"), fv = f.value || "I"; f.innerHTML = ""; FORM_CODES.forEach((c, i) => f.add(new Option(T.forms[i], c))); f.value = fv; syncForms();
     const m = $("#termSel"), mv = m.value || "ALL"; m.innerHTML = ""; ["ALL", "I", "II"].forEach(c => m.add(new Option(T.terms[c], c))); m.value = mv;
     const r = $("#region"), rv = r.value; r.options[0] ? (r.options[0].text = T.pickRegion) : null; r.value = rv;
     fillDistricts(true);
@@ -112,6 +112,14 @@
     $("#f [name=ppw]").placeholder = T.ppwPh;
     renderSteps(); if (step === 1) renderPreview(); if (step === 3) renderWaiting(); if (step === 4) renderConfirmed();
   }
+  // Some subjects start later (Literature in English: Forms III–IV only)
+  function syncForms() {
+    const s = $("#f [name=subject]"), opt = s.options[s.selectedIndex], f = $("#formSel");
+    const ok = ((opt && opt.dataset.forms) || "I,II,III,IV").split(",");
+    [...f.options].forEach(o => { o.disabled = !ok.includes(o.value); });
+    if (!ok.includes(f.value)) f.value = ok[0];
+  }
+  $("#f [name=subject]").addEventListener("change", syncForms);
   function fillRegions() {
     const r = $("#region"); r.add(new Option(t().pickRegion, ""));
     Object.keys(window.TZ_REGIONS).sort().forEach(k => r.add(new Option(k, k)));
@@ -271,7 +279,7 @@
     $("#region").value = draft.region || ""; fillDistricts(false); $("#district").value = draft.district || "";
   }
   paint();
-  if (draft) { $("#formSel").value = draft.form || "I"; $("#termSel").value = draft.term || "ALL"; }
+  if (draft) { $("#formSel").value = draft.form || "I"; $("#termSel").value = draft.term || "ALL"; syncForms(); }
   // resume a request waiting for confirmation
   if (order && order.status === "pending") { go(3); poll(); }
   else go(0);
