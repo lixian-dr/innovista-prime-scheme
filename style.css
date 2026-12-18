@@ -76,3 +76,4 @@ tr.blur td{filter:blur(4px);user-select:none}
 .azam button.primary{width:100%;margin-top:6px}
 .azam .or{display:flex;align-items:center;gap:10px;margin-top:16px;color:#6b7280;font-size:.85rem}
 .azam .or::before,.azam .or::after{content:"";flex:1;height:1px;background:#d9dee7}
+label small.muted { display: block; font-size: .82rem; margin-top: .3rem; font-weight: 400; }

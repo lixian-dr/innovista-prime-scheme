@@ -25,6 +25,7 @@
       previewNote: (n) => `Hii ni mistari 3 kati ya ${n}. PDF kamili ina mistari yote, pamoja na majaribio, likizo na mitihani, na logbook ya bure.`,
       edit: "Badilisha taarifa", payBtn: "Lipia PDF kamili – TSh 2,000", payTitle: "Lipia TSh 2,000", payName: "Jina litakaloonekana", amount: "Kiasi",
       payHow: "Tuma TSh 2,000 kwenye namba ya Airtel Money hapo juu (unaweza kutuma kutoka mtandao wowote). Hakikisha jina linalotokea ni Bahame Njogoma. Ukipokea SMS ya uthibitisho, nakili namba ya muamala (mfano PP261215.1629.HV4795) au bandika SMS nzima hapa chini, mfumo utaichukua namba yenyewe. Malipo yakifika, PDF yako inafunguka yenyewe ndani ya dakika chache.",
+      payPhone: "Namba uliyolipia nayo", payPhoneHint: "Namba ya simu iliyotuma pesa (Airtel, M-Pesa, Mixx, Halopesa…). Inatusaidia kuthibitisha malipo yako haraka.",
       txn: "Namba ya muamala", send: "Tuma ombi", back: "Rudi",
       errTxn: "Weka namba ya muamala kama ilivyo kwenye SMS.", errUsed: "Namba hii ya muamala imeshatumika. Kama ni yako, tumia \"Pakua tena\".", errMany: "Una maombi mengi yanayosubiri. Wasiliana nasi WhatsApp.", errInvalid: "Baadhi ya taarifa si sahihi. Rudi ukague fomu.",
       doneTitle: "Ombi lako limepokelewa", status: "Hali ya ombi:", pending: "Inasubiri uthibitisho",
@@ -58,6 +59,7 @@
       previewNote: (n) => `This shows 3 of ${n} rows. The full PDF has every row, with tests, breaks and exams, plus a free logbook.`,
       edit: "Edit details", payBtn: "Pay for full PDF – TSh 2,000", payTitle: "Pay TSh 2,000", payName: "Name shown", amount: "Amount",
       payHow: "Send TSh 2,000 to the Airtel Money number above (you can send from any network). Check that the name shown is Bahame Njogoma. When you get the confirmation SMS, copy the transaction ID (for example PP261215.1629.HV4795) or paste the whole SMS below; the number is picked out for you. Once the payment arrives, your PDF opens by itself within a few minutes.",
+      payPhone: "Number you paid from", payPhoneHint: "The phone number that sent the money (Airtel, M-Pesa, Mixx, Halopesa…). It helps us confirm your payment quickly.",
       txn: "Transaction ID", send: "Send request", back: "Back",
       errTxn: "Enter the transaction ID exactly as in the SMS.", errUsed: "This transaction ID has already been used. If it is yours, use \"Download again\".", errMany: "You have many requests waiting. Contact us on WhatsApp.", errInvalid: "Some details are not valid. Go back and check the form.",
       doneTitle: "Your request has been received", status: "Request status:", pending: "Awaiting confirmation",
@@ -158,6 +160,7 @@
     clearInterval(pollTimer);
     if (n === 3) { renderWaiting(); pollTimer = setInterval(poll, order && order.azam ? 5000 : 8000); }
     if (n === 2 && data && !$("#azPhone").value) $("#azPhone").value = data.phone || "";
+    if (n === 2 && data && !$("#payPhone").value) $("#payPhone").value = data.phone || "";
     if (n === 4) renderConfirmed();
     if (n === 1) renderPreview();
     $(".card").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -199,10 +202,12 @@
   // ---------- 2 → 3: payment ----------
   $("#send").addEventListener("click", async () => {
     const sec = $('section[data-step="2"]'), txn = extractTxn($("#txn").value); $("#txn").value = txn;
+    const payPhone = $("#payPhone").value.trim();
+    if (!validPhone(payPhone)) return showErr(sec, t().errPhone);
     if (txn.length < 6) return showErr(sec, t().errTxn);
     const btn = $("#send"); btn.disabled = true;
     try {
-      const res = await rpc("sow_create_order", { o: Object.assign({}, data, { lang, txn }) });
+      const res = await rpc("sow_create_order", { o: Object.assign({}, data, { lang, txn, pay_phone: payPhone }) });
       if (res.error) return showErr(sec, { txn_used: t().errUsed, too_many: t().errMany }[res.error] || t().errInvalid);
       order = { id: res.id, phone: data.phone, txn: res.txn || txn, subject: data.subject, form: data.form, term: data.term, status: "pending" };
       store.set("ip:order", order);

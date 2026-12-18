@@ -80,7 +80,7 @@
       el.innerHTML = `<div><div class="txn"></div><div class="meta"></div></div><div class="acts"></div>`;
       el.querySelector(".txn").textContent = o.txn + "  ";
       const pill = document.createElement("span"); pill.className = "pill " + o.status; pill.textContent = ST[o.status]; el.querySelector(".txn").appendChild(pill);
-      el.querySelector(".meta").innerText = `${o.name} · 0${o.phone} · TSh ${o.amount.toLocaleString("en-US")}\n${o.subject} · Kidato cha ${o.form} · ${TERM[o.term]} · vipindi ${o.ppw}/wiki\n${o.school} · ${o.district}, ${o.region} · ${when(o.created_at)}`;
+      el.querySelector(".meta").innerText = `${o.name} · 0${o.phone} · TSh ${o.amount.toLocaleString("en-US")}${o.pay_phone && o.pay_phone !== o.phone ? ` · amelipa kwa 0${o.pay_phone}` : ""}${o.pay_note ? `\n${o.pay_note}` : ""}\n${o.subject} · Kidato cha ${o.form} · ${TERM[o.term]} · vipindi ${o.ppw}/wiki\n${o.school} · ${o.district}, ${o.region} · ${when(o.created_at)}`;
       const acts = el.querySelector(".acts");
       const b = (label, cls, status) => { const x = document.createElement("button"); x.type = "button"; x.className = cls; x.textContent = label; x.onclick = () => set(o, status, x); acts.appendChild(x); };
       if (o.status !== "confirmed") b("✓ Thibitisha", "primary", "confirmed");
