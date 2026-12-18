@@ -7,8 +7,13 @@ const { rpc } = require("./_lib/shop.js");
 const { parseAirtelSms } = require("./_lib/airtelsms.js");
 
 module.exports = async (req, res) => {
-  if (req.method !== "POST") { res.status(405).json({ error: "method" }); return; }
   const key = String((req.query || {}).k || "");
+  if (req.method === "GET" && (req.query || {}).ping) {  // health check: is the database reachable and is this key right?
+    try { res.status(200).json({ db: true, key: (await rpc("sow_sms_key_ok", { p_key: key })) === true }); }
+    catch (e) { res.status(200).json({ db: false, error: String(e.message).slice(0, 80) }); }
+    return;
+  }
+  if (req.method !== "POST") { res.status(405).json({ error: "method" }); return; }
   if (key.length < 20) { res.status(401).json({ error: "unauthorized" }); return; }
 
   let body = req.body;
