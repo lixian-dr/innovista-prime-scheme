@@ -13,7 +13,7 @@ the teacher downloads the Scheme of Work PDF and a free Subject Log Book PDF. Ki
 | `core.js` | Calendar placement and PDF layouts — **same file as the Teaching Planner** (copy it over when it changes there) |
 | `api/preview.js` | Returns only the first 3 rows and the row count |
 | `api/pdf.js` | Builds the PDF on the server for a confirmed order (`?token=…&doc=scheme|logbook`) |
-| `api/_lib/syllabus.json` | Syllabus rows: science subjects from the Teaching Planner; the rest built from the TIE 2023 syllabus PDFs (Swahili-medium subjects carry "lang": "sw" and print in Kiswahili) — keep this repository **private** |
+| `api/_lib/syllabus.json` | Syllabus rows: science subjects, and Forms I–II of History, Geography and English, from the Teaching Planner (with textbook pages); the rest built from the TIE 2023 syllabus PDFs (Swahili-medium subjects carry "lang": "sw" and print in Kiswahili) — keep this repository **private** |
 | `api/_lib/shop.js` | 2027 term calendar, shared helpers |
 
 ## Orders (Supabase, same project as Innovista Shule)

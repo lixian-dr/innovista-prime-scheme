@@ -177,8 +177,9 @@
         { table: { headerRows: 1, dontBreakRows: true, widths, body }, layout: { hLineWidth: () => 0.5, vLineWidth: () => 0.5, paddingLeft: () => 3, paddingRight: () => 3, paddingTop: () => 2, paddingBottom: () => 2 } });
     });
     if (ctx.references && ctx.references.length) {
-      content.push(B(sw ? "Marejeo" : "References", { bold: true, fontSize: 10, margin: [0, 12, 0, 4] }));
-      ctx.references.forEach(t => content.push(B(t, { fontSize: 9, margin: [18, 0, 0, 3] })));
+      // Kept together, so the heading never stays alone at the end of a page.
+      content.push({ unbreakable: true, stack: [B(sw ? "Marejeo" : "References", { bold: true, fontSize: 10, margin: [0, 12, 0, 4] }),
+        ...ctx.references.map(t => B(t, { fontSize: 9, margin: [18, 0, 0, 3] }))] });
     }
     return {
       pageSize: "A4", pageOrientation: "landscape", pageMargins: [24, 24, 24, 28],
