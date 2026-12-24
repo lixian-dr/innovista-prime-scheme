@@ -17,7 +17,7 @@
       title: "Tengeneza Scheme of Work", name: "Jina lako kamili", phone: "Namba ya simu (WhatsApp)", region: "Mkoa", pickRegion: "Chagua mkoa",
       district: "Halmashauri / Wilaya", pickDistrict: "Chagua wilaya", regionFirst: "Chagua mkoa kwanza", school: "Shule yako",
       subject: "Somo", form: "Kidato", term: "Muhula", periods: "Vipindi kwa wiki",
-      forms: ["Kidato cha I", "Kidato cha II", "Kidato cha III", "Kidato cha IV"], terms: { ALL: "Mwaka mzima", I: "Muhula wa I", II: "Muhula wa II" },
+      forms: ["Kidato cha I", "Kidato cha II", "Kidato cha III", "Kidato cha IV"], formSoon: " (kinaandaliwa)", terms: { ALL: "Mwaka mzima", I: "Muhula wa I", II: "Muhula wa II" },
       calNote: "Tarehe za wiki zinafuata kalenda ya mihula ya 2027 (Waraka wa Elimu Na. 04 wa 2026), pamoja na majaribio, likizo fupi na mitihani.",
       make: "Tengeneza hakiki (bure)", loading: "Inatengeneza…",
       errFill: "Jaza jina, namba ya simu, mkoa, wilaya na shule.", errPhone: "Namba ya simu si sahihi. Mfano: 0712 345 678.", errPeriods: "Vipindi kwa wiki viwe kati ya 1 na 12.", errNet: "Imeshindikana kuunganisha. Angalia intaneti ujaribu tena.",
@@ -51,7 +51,7 @@
       title: "Create your Scheme of Work", name: "Your full name", phone: "Phone number (WhatsApp)", region: "Region", pickRegion: "Select region",
       district: "Council / District", pickDistrict: "Select district", regionFirst: "Select a region first", school: "Your school",
       subject: "Subject", form: "Form", term: "Term", periods: "Periods per week",
-      forms: ["Form I", "Form II", "Form III", "Form IV"], terms: { ALL: "Whole year", I: "Term I", II: "Term II" },
+      forms: ["Form I", "Form II", "Form III", "Form IV"], formSoon: " (coming soon)", terms: { ALL: "Whole year", I: "Term I", II: "Term II" },
       calNote: "Week dates follow the 2027 term calendar (Education Circular No. 04 of 2026), including tests, the short break and examinations.",
       make: "Generate preview (free)", loading: "Generating…",
       errFill: "Fill in your name, phone number, region, district and school.", errPhone: "The phone number is not valid. Example: 0712 345 678.", errPeriods: "Periods per week must be between 1 and 12.", errNet: "Could not connect. Check your internet and try again.",
@@ -78,6 +78,9 @@
     },
   };
   const FORM_CODES = ["I", "II", "III", "IV"];
+  // Form IV still follows the old syllabus in 2027 and our rows are from the 2023 one: shown, but it cannot be chosen.
+  // To open it again: add "IV" here and to OPEN_FORMS in api/_lib/shop.js.
+  const OPEN_FORMS = ["I", "II", "III"];
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
@@ -118,7 +121,7 @@
     $("#points").innerHTML = T.points.map(p => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span></span></li>`).join("");
     $$("#points span").forEach((s, i) => { s.textContent = T.points[i]; });
     // selects whose labels depend on language
-    const f = $("#formSel"), fv = f.value || "I"; f.innerHTML = ""; FORM_CODES.forEach((c, i) => f.add(new Option(T.forms[i], c))); f.value = fv; syncForms();
+    const f = $("#formSel"), fv = f.value || "I"; f.innerHTML = ""; FORM_CODES.forEach((c, i) => f.add(new Option(T.forms[i] + (OPEN_FORMS.includes(c) ? "" : T.formSoon), c))); f.value = fv; syncForms();
     const m = $("#termSel"), mv = m.value || "ALL"; m.innerHTML = ""; ["ALL", "I", "II"].forEach(c => m.add(new Option(T.terms[c], c))); m.value = mv;
     const r = $("#region"), rv = r.value; r.options[0] ? (r.options[0].text = T.pickRegion) : null; r.value = rv;
     fillDistricts(true);
@@ -128,7 +131,7 @@
   // Some subjects start later (Literature in English: Forms III–IV only)
   function syncForms() {
     const s = $("#f [name=subject]"), opt = s.options[s.selectedIndex], f = $("#formSel");
-    const ok = ((opt && opt.dataset.forms) || "I,II,III,IV").split(",");
+    const ok = ((opt && opt.dataset.forms) || "I,II,III,IV").split(",").filter(c => OPEN_FORMS.includes(c));
     [...f.options].forEach(o => { o.disabled = !ok.includes(o.value); });
     if (!ok.includes(f.value)) f.value = ok[0];
   }

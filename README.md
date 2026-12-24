@@ -4,6 +4,8 @@ Public page where any O-Level teacher makes a 2027 Scheme of Work (Biology, Chem
 fill in details → free 3-row preview → pay TSh 2,000 by Airtel Money to 0692 219 480 (Bahame Njogoma) and enter the transaction ID → the owner confirms →
 the teacher downloads the Scheme of Work PDF and a free Subject Log Book PDF. Kiswahili and English.
 
+**Form IV is closed for 2027** (it still follows the old syllabus; the Form IV rows here are from the 2023 syllabus). `OPEN_FORMS` in `app.js` and `api/_lib/shop.js` controls it.
+
 ## Files
 
 | File | Purpose |

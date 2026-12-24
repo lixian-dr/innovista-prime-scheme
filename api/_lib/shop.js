@@ -12,12 +12,13 @@ const CAL = {
   II: { name: "II", open: "2027-07-12", bclose: "2027-09-10", bopen: "2027-09-20", close: "2027-12-03", tests: [9], exams: 2 },
 };
 const SUBJECTS = Object.keys(SYLLABUS.subjects);
-const FORMS = ["I", "II", "III", "IV"];
+// Form IV is closed for 2027: it still follows the old syllabus, and our Form IV rows are from the 2023 syllabus.
+const OPEN_FORMS = ["I", "II", "III"];
 const FNAME = { I: "One", II: "Two", III: "Three", IV: "Four" };
 const TERMS = { ALL: ["I", "II"], I: ["I"], II: ["II"] };
 
 function check(subject, form, term) {
-  return SUBJECTS.includes(subject) && FORMS.includes(form) && Object.prototype.hasOwnProperty.call(TERMS, term)
+  return SUBJECTS.includes(subject) && OPEN_FORMS.includes(form) && Object.prototype.hasOwnProperty.call(TERMS, term)
     && SYLLABUS.subjects[subject] && SYLLABUS.subjects[subject].forms[form];
 }
 
