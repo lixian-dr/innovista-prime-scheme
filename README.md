@@ -27,16 +27,16 @@ A transaction ID can be used only once. Confirming creates a secret 64-character
 
 ## Packages and prices
 
-| `pkg` | What | TSh |
-|---|---|---|
-| `scheme` | Scheme only, no logbook | 1,000 until 11 Jan 2027, then 2,000 by itself |
-| `start` | Scheme + logbook + first-topic lesson plans (sent on WhatsApp) | 3,500 |
-| `full` | Scheme + logbook + all notes of the form (sent on WhatsApp) | 12,500 |
-| `legacy` | Orders from before 28 Dec 2026: scheme + logbook | 2,000 |
+| `pkg` | What |
+|---|---|
+| `scheme` | Scheme only, no logbook (usual price, or the offer price until its last day) |
+| `start` | Scheme + logbook + first-topic lesson plans (sent on WhatsApp) |
+| `full` | Scheme + logbook + all notes of the form (sent on WhatsApp) |
+| `legacy` | Orders from before 28 Dec 2026: scheme + logbook, TSh 2,000 |
 
-The database decides the price: `sow_price` (amount on an order) and `sow_prices` (what the page shows). Change both together, and the texts on
-innovistaprime.com. `NOTES_READY` in `app.js` lists the subjects and forms that offer `full`. After a customer pays the difference, the owner moves the
-order to `start` in the admin page (`sow_admin_pkg`). Migration: `db/2026-12-28-packages.sql`.
+The owner changes prices, the offer and the finished-notes list on `admin.html` ("Bei na ofa"). They live in the one-row table `sow_settings`.
+`sow_price` sets the amount on an order; `sow_prices` is what this shop and innovistaprime.com show; `sow_admin_prices_set` saves (owner only).
+After a customer pays the difference, the owner moves the order to `start` in the admin page (`sow_admin_pkg`). SQL: `db/`.
 
 ## Settings
 

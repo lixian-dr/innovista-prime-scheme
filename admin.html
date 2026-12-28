@@ -23,6 +23,12 @@
 .pill.pending{background:#FFF3D6;color:#7A5200}.pill.confirmed{background:#DDF3E4;color:#1B6B3A}.pill.rejected{background:#FDECEA;color:#8A1C12}
 .reject{color:#8A1C12!important;border-color:#8A1C12!important}
 .stats{font-size:14px;color:#4A505A}
+.pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.pr h3{margin:8px 0 0;font-family:Montserrat,sans-serif;font-size:16px;color:#1D3557}
+.rd{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:0 24px}
+.rd div{display:flex;align-items:center;gap:12px;border-bottom:1px solid #E5E8ED;font-size:14px;min-height:44px}.rd b{flex:1;color:#212121;font-weight:400}
+.rd label,.pr .chk{flex-direction:row;align-items:center;gap:6px;min-height:44px}.rd input,.pr .chk input{width:20px;height:20px;min-height:0;accent-color:#1D3557}
+.saved{background:#DDF3E4;color:#1B6B3A;border-radius:8px;padding:12px 14px;font-size:14px;font-weight:700}
 </style>
 </head>
 <body>
@@ -54,6 +60,26 @@
     <p class="stats" id="stats"></p>
     <p class="err" role="alert" hidden></p>
     <div id="list" style="display:flex;flex-direction:column;gap:10px"></div>
+  </main>
+
+  <main class="card" id="priceCard" hidden>
+    <h2>Bei na ofa</h2>
+    <p class="muted">Ukihifadhi, duka na website vinabadilika hapo hapo. Oda ambazo zimeshatumwa zinabaki na bei yake ya zamani.</p>
+    <form id="pf" class="pr" novalidate>
+      <h3>Azimio la kazi</h3>
+      <div class="pg"><label>Bei ya kawaida (TSh)<input name="usual" inputmode="numeric"></label></div>
+      <label class="chk"><input type="checkbox" name="offerOn"> Kuna ofa sasa</label>
+      <div class="pg" id="offerBox"><label>Bei ya ofa (TSh)<input name="offer_price" inputmode="numeric"></label><label>Siku ya mwisho ya ofa<input name="offer_until" type="date"></label></div>
+      <h3>Vifurushi</h3>
+      <div class="pg"><label>Kifurushi cha Kuanza Muhula (TSh)<input name="start" inputmode="numeric"></label><label>Kifurushi Kamili (TSh)<input name="full" inputmode="numeric"></label></div>
+      <h3>Bei za kununua moja moja</h3>
+      <div class="pg"><label>Maandalio ya somo, kwa topic (TSh)<input name="lesson_topic" inputmode="numeric"></label><label>Notes, kwa topic (TSh)<input name="notes_topic" inputmode="numeric"></label><label>Notes, kidato kizima (TSh)<input name="notes_form" inputmode="numeric"></label></div>
+      <h3>Notes zilizokamilika</h3>
+      <p class="muted">Kifurushi Kamili kinauzwa kwa masomo na vidato ulivyoweka alama tu.</p>
+      <div class="rd" id="ready"></div>
+      <p class="err" role="alert" hidden></p><p class="saved" role="status" hidden></p>
+      <button class="primary" type="submit">Hifadhi</button>
+    </form>
   </main>
 </div>
 
@@ -107,6 +133,45 @@
     if (error) { err($("#panel"), "Imeshindikana. Jaribu tena."); btn.disabled = false; return; }
     load();
   }
+  // ---------- prices and offer ----------
+  const pf = $("#pf"), NUM = ["usual", "offer_price", "start", "full", "lesson_topic", "notes_topic", "notes_form"];
+  const SUBJ = ["Biology", "Chemistry", "Physics", "Mathematics", "Computer Science", "English", "Kiswahili", "Literature in English", "Fasihi ya Kiswahili", "History", "Geography", "Historia ya Tanzania na Maadili", "Business Studies", "Book-keeping", "Theatre Arts", "Bible Knowledge", "Elimu ya Dini ya Kiislamu"];
+  const FORMS = s => ["Literature in English", "Fasihi ya Kiswahili"].includes(s) ? ["III"] : ["I", "II", "III"];
+  const tsh = n => Number(n).toLocaleString("en-US"), num = v => Number(String(v).replace(/[,\s]/g, ""));
+  SUBJ.forEach(s => {
+    const d = document.createElement("div"); d.innerHTML = "<b></b>"; d.firstChild.textContent = s;
+    FORMS(s).forEach(f => { const l = document.createElement("label"), i = document.createElement("input"); i.type = "checkbox"; i.dataset.s = s; i.dataset.f = f; i.setAttribute("aria-label", `${s} Kidato cha ${f}`); l.append(i, f); d.appendChild(l); });
+    $("#ready").appendChild(d);
+  });
+  function offerBox() { $("#offerBox").hidden = !pf.elements.offerOn.checked; }
+  pf.elements.offerOn.addEventListener("change", offerBox);
+  function fill(p) {
+    NUM.forEach(k => { pf.elements[k].value = tsh(p[k]); });
+    pf.elements.offerOn.checked = p.offer; pf.elements.offer_until.value = p.offer_until || ""; offerBox();
+    document.querySelectorAll("#ready input").forEach(i => { i.checked = (p.notes_ready[i.dataset.s] || []).includes(i.dataset.f); });
+  }
+  async function loadPrices() { const { data, error } = await sb.rpc("sow_prices"); if (error || !data) return; fill(data); $("#priceCard").hidden = false; }
+  pf.addEventListener("input", () => { pf.querySelector(".saved").hidden = true; });
+  pf.addEventListener("submit", async e => {
+    e.preventDefault(); err(pf, ""); const ok = pf.querySelector(".saved"); ok.hidden = true;
+    const s = { notes_ready: {} }; NUM.forEach(k => { s[k] = num(pf.elements[k].value); });
+    if (NUM.some(k => !Number.isInteger(s[k]) || s[k] < 100 || s[k] > 1000000)) return err(pf, "Kila bei iwe namba kamili kati ya 100 na 1,000,000.");
+    const on = pf.elements.offerOn.checked; s.offer_until = on ? pf.elements.offer_until.value : null;
+    const today = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+    if (on && !s.offer_until) return err(pf, "Weka siku ya mwisho ya ofa.");
+    if (on && s.offer_until < today) return err(pf, "Siku ya mwisho ya ofa imeshapita.");
+    if (on && s.offer_price >= s.usual) return err(pf, "Bei ya ofa iwe ndogo kuliko bei ya kawaida.");
+    document.querySelectorAll("#ready input:checked").forEach(i => { (s.notes_ready[i.dataset.s] = s.notes_ready[i.dataset.s] || []).push(i.dataset.f); });
+    const now = on ? s.offer_price : s.usual, bad = [];
+    if (s.start >= now + s.lesson_topic) bad.push("Kifurushi cha Kuanza Muhula");
+    if (s.full >= now + s.notes_form) bad.push("Kifurushi Kamili");
+    if (bad.length) return err(pf, `${bad.join(" na ")}: bei iwe ndogo kuliko kununua moja moja, kwa sababu ndivyo website inavyosema.`);
+    if (!confirm(`Hifadhi bei hizi?\nAzimio: TSh ${tsh(now)}${on ? ` hadi ${s.offer_until}, kisha ${tsh(s.usual)}` : ""}\nKuanza Muhula: TSh ${tsh(s.start)}\nKifurushi Kamili: TSh ${tsh(s.full)}`)) return;
+    const btn = pf.querySelector("button"); btn.disabled = true;
+    const { data, error } = await sb.rpc("sow_admin_prices_set", { s }); btn.disabled = false;
+    if (error || !data || data.error) return err(pf, error && /not allowed/.test(error.message) ? "Akaunti hii si ya mmiliki wa mfumo." : "Imeshindikana kuhifadhi. Hakikisha bei na tarehe, kisha jaribu tena.");
+    fill(data); ok.textContent = "Imehifadhiwa. Duka na website vinaonyesha bei mpya."; ok.hidden = false;
+  });
   async function upgrade(o, btn) {
     if (!confirm(`Umeshapokea nyongeza ya pesa kutoka kwa ${o.name}? Logbook itafunguka kwenye ukurasa wake.`)) return;
     btn.disabled = true;
@@ -115,7 +180,7 @@
     load();
   }
   function show(signed) {
-    $("#login").hidden = signed; $("#panel").hidden = !signed; $("#out").hidden = !signed;
+    $("#login").hidden = signed; $("#panel").hidden = !signed; $("#priceCard").hidden = true; if (signed) loadPrices(); $("#out").hidden = !signed;
     clearInterval(timer); if (signed) { load(); timer = setInterval(load, 30000); }
   }
   $("#lf").addEventListener("submit", async e => {

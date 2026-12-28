@@ -24,14 +24,14 @@
       ready: "Hakiki ya scheme yako", month: "Mwezi", week: "Wiki",
       previewNote: (n) => `Hii ni mistari 3 kati ya ${n}. PDF kamili ina mistari yote, pamoja na majaribio, likizo na mitihani.`,
       edit: "Badilisha taarifa", payName: "Jina litakaloonekana", amount: "Kiasi",
-      pkTitle: "Chagua unachohitaji", pkSave: (n) => `Unaokoa TSh ${n}`, pkOffer: "Ofa ya kufungua shule: hadi 11 Januari 2027. Bei ya kawaida ni TSh 2,000.",
+      pkTitle: "Chagua unachohitaji", pkSave: (n) => `Unaokoa TSh ${n}`, pkOffer: (d, p) => `Ofa hadi ${d}. Bei ya kawaida ni TSh ${p}.`,
       pk: {
         scheme: ["Azimio la kazi pekee", "Azimio la kazi la mwaka au muhula uliouchagua (PDF)."],
         start: ["Kifurushi cha Kuanza Muhula", "Azimio la kazi, logbook ya somo, na maandalio ya somo ya topic ya kwanza."],
         full: ["Kifurushi Kamili", "Azimio la kazi, logbook ya somo, na notes zote za kidato ulichochagua."],
       },
       pkHow: { scheme: "Unapakua hapa hapa malipo yakithibitishwa.", start: "Azimio na logbook unapakua hapa hapa. Maandalio tunakutumia WhatsApp.", full: "Azimio na logbook unapakua hapa hapa. Notes tunakutumia WhatsApp." },
-      fullNote: "Kifurushi Kamili (pamoja na notes zote) kipo kwa Biology Kidato I–III na Chemistry Kidato I–II. Kwa masomo mengine, tuulize WhatsApp.",
+      fullNote: (l) => l ? `Kifurushi Kamili (pamoja na notes zote) kipo kwa ${l}. Kwa masomo mengine, tuulize WhatsApp.` : "",
       payBtn: (p) => `Endelea – kuanzia TSh ${p}`, payTitle: (p) => `Lipia TSh ${p}`, azPay: (p) => `Lipa TSh ${p} sasa`,
       payHow: (p) => `Tuma TSh ${p} kwa namba hapo juu, kisha weka namba ya muamala (au bandika SMS nzima) hapa chini.`,
       nextTitle: { start: "Bado: maandalio ya somo ya topic ya kwanza", full: "Bado: notes zote za kidato" },
@@ -72,14 +72,14 @@
       ready: "Preview of your scheme", month: "Month", week: "Week",
       previewNote: (n) => `This shows 3 of ${n} rows. The full PDF has every row, with tests, breaks and exams.`,
       edit: "Edit details", payName: "Name shown", amount: "Amount",
-      pkTitle: "Choose what you need", pkSave: (n) => `You save TSh ${n}`, pkOffer: "Back-to-school offer: until 11 January 2027. The usual price is TSh 2,000.",
+      pkTitle: "Choose what you need", pkSave: (n) => `You save TSh ${n}`, pkOffer: (d, p) => `Offer until ${d}. The usual price is TSh ${p}.`,
       pk: {
         scheme: ["Scheme of work only", "The scheme of work for the year or term you chose (PDF)."],
         start: ["Term Starter package", "Scheme of work, subject logbook, and lesson plans for the first topic."],
         full: ["Complete package", "Scheme of work, subject logbook, and all the notes for your form."],
       },
       pkHow: { scheme: "Download it here once payment is confirmed.", start: "Download the scheme and logbook here. We send the lesson plans on WhatsApp.", full: "Download the scheme and logbook here. We send the notes on WhatsApp." },
-      fullNote: "The Complete package (with all the notes) is available for Biology Forms I–III and Chemistry Forms I–II. For other subjects, ask us on WhatsApp.",
+      fullNote: (l) => l ? `The Complete package (with all the notes) is available for ${l}. For other subjects, ask us on WhatsApp.` : "",
       payBtn: (p) => `Continue – from TSh ${p}`, payTitle: (p) => `Pay TSh ${p}`, azPay: (p) => `Pay TSh ${p} now`,
       payHow: (p) => `Send TSh ${p} to the number above, then enter the transaction ID (or paste the whole SMS) below.`,
       nextTitle: { start: "Still to come: lesson plans for the first topic", full: "Still to come: all the notes for your form" },
@@ -109,11 +109,19 @@
   // Form IV still follows the old syllabus in 2027 and our rows are from the 2023 one: shown, but it cannot be chosen.
   // To open it again: add "IV" here and to OPEN_FORMS in api/_lib/shop.js.
   const OPEN_FORMS = ["I", "II", "III"];
-  // Prices come from the database (sow_prices), which also sets the amount on every order. These are only the first guess.
-  const OFFER_END = Date.parse("2027-01-12T00:00:00+03:00");
-  let prices = { offer: Date.now() < OFFER_END, scheme: Date.now() < OFFER_END ? 1000 : 2000, start: 3500, full: 12500 };
-  const TOPIC_PRICE = 3000, NOTES_PRICE = 12000;             // bought alone, to show what a package saves
-  const NOTES_READY = { Biology: ["I", "II", "III"], Chemistry: ["I", "II"] };  // the Complete package shows only for these
+  // Prices, the offer and the notes list come from the database (sow_prices). The owner changes them on admin.html, "Bei na ofa".
+  let prices = null;
+  async function loadPrices() { const p = await rpc("sow_prices", {}); if (!p || !p.scheme) throw new Error("prices"); prices = p; renderPrices(); }
+  const MONTHS = { sw: "Januari Februari Machi Aprili Mei Juni Julai Agosti Septemba Oktoba Novemba Desemba".split(" "), en: "January February March April May June July August September October November December".split(" ") };
+  const niceDate = d => { const [y, m, x] = d.split("-").map(Number); return `${x} ${MONTHS[lang][m - 1]} ${y}`; };
+  // "Biology Kidato I–III na Chemistry Kidato I–II"
+  function readyText(ready) {
+    const parts = Object.keys(ready).filter(k => ready[k].length).map(k => {
+      const f = FORM_CODES.filter(c => ready[k].includes(c)), a = FORM_CODES.indexOf(f[0]), run = f.every((c, i) => FORM_CODES[a + i] === c);
+      return `${k} ${lang === "sw" ? "Kidato" : f.length > 1 ? "Forms" : "Form"} ${run && f.length > 1 ? f[0] + "–" + f[f.length - 1] : f.join(", ")}`;
+    });
+    const last = parts.pop(); return parts.length ? parts.join(", ") + (lang === "sw" ? " na " : " and ") + last : last || "";
+  }
   const WA = "https://wa.me/255692219480?text=";
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -124,7 +132,7 @@
   let pkg = { start: "start", full: "full" }[new URLSearchParams(location.search).get("pkg")] || "scheme";
   const t = () => TXT[lang];
   const tsh = n => Number(n).toLocaleString("en-US");
-  const hasNotes = () => !!(data && (NOTES_READY[data.subject] || []).includes(data.form));
+  const hasNotes = () => !!(data && ((prices && prices.notes_ready[data.subject]) || []).includes(data.form));
   const phone9 = p => String(p || "").replace(/\D/g, "").slice(-9);
   const validPhone = p => /^(?:\+?255|0)?[67]\d{8}$/.test(String(p || "").replace(/[\s-]/g, ""));
   const summary = o => `${o.subject} · ${t().forms[FORM_CODES.indexOf(o.form)]} · ${t().terms[o.term]} 2027`;
@@ -167,18 +175,19 @@
   }
   // ---------- packages and prices ----------
   function renderPrices() {
+    if (!prices) return;
     if (pkg === "full" && data && !hasNotes()) pkg = "scheme";
     const T = t(), p = tsh(prices[pkg]);
     $("#sidePrice").textContent = "TSh " + tsh(prices.scheme);
-    $("#sideOffer").textContent = T.pkOffer; $("#sideOffer").hidden = !prices.offer;
+    $("#sideOffer").textContent = prices.offer ? T.pkOffer(niceDate(prices.offer_until), tsh(prices.usual)) : ""; $("#sideOffer").hidden = !prices.offer;
     $("#payBtn").textContent = T.payBtn(tsh(prices.scheme));
     $("#payTitle").textContent = T.payTitle(p); $("#payHow").textContent = T.payHow(p);
     $("#payAmount").textContent = "TSh " + p; if (!$("#azPay").disabled) $("#azPay").textContent = T.azPay(p);
-    $("#fullNote").textContent = T.fullNote; $("#fullNote").hidden = !data || hasNotes();
+    $("#fullNote").textContent = T.fullNote(readyText(prices.notes_ready)); $("#fullNote").hidden = !data || hasNotes() || !$("#fullNote").textContent;
     const box = $("#pkgs"), had = box.contains(document.activeElement); box.innerHTML = ""; box.setAttribute("aria-label", T.pkTitle);
     ["scheme", "start", "full"].forEach(k => {
       if (k === "full" && !hasNotes()) return;
-      const save = k === "scheme" ? 0 : prices.scheme + (k === "start" ? TOPIC_PRICE : NOTES_PRICE) - prices[k];
+      const save = k === "scheme" ? 0 : prices.scheme + (k === "start" ? prices.lesson_topic : prices.notes_form) - prices[k];
       const el = document.createElement("label"); el.className = "pkg" + (k === pkg ? " on" : "");
       el.innerHTML = '<input type="radio" name="pkg"><span class="pk-b"><b></b><span></span><small></small></span><span class="pk-p"><b></b><small></small></span>';
       const i = $("input", el); i.value = k; i.checked = k === pkg;
@@ -241,6 +250,7 @@
       const q = new URLSearchParams({ subject: fd.subject, form: fd.form, term: fd.term }); // periods per week: always the syllabus number
       const r = await fetch("/api/preview?" + q); if (!r.ok) throw new Error();
       preview = await r.json();
+      await loadPrices();  // fresh prices before the customer chooses and pays
       data = { name: fd.name.trim(), phone: fd.phone.trim(), region: fd.region, district: fd.district, school: fd.school.trim(), subject: fd.subject, form: fd.form, term: fd.term, ppw: preview.ppw };
       store.set("ip:draft", data);
       go(1);
@@ -326,7 +336,8 @@
     $("#dlScheme").href = pdfUrl(order.token, "scheme");
     $("#dlLog").href = pdfUrl(order.token, "logbook"); $("#dlLog").hidden = order.pkg === "scheme";
     // What is still to be sent on WhatsApp (packages), or the package offered to someone who bought only the scheme
-    const T = t(), o = { txn: order.txn, sum: summary(order), diff: tsh(prices.start - (order.amount || prices.scheme)) };
+    const T = t(), o = { txn: order.txn, sum: summary(order), diff: prices ? tsh(prices.start - (order.amount || prices.scheme)) : "" };
+    if (!prices) { $("#nextBox").hidden = true; return; }
     const kind = order.pkg === "start" || order.pkg === "full" ? "next" : order.pkg === "scheme" ? "up" : "";
     $("#nextBox").hidden = !kind; if (!kind) return;
     $("#nextTitle").textContent = kind === "up" ? T.upTitle(o.diff) : T.nextTitle[order.pkg];
@@ -379,7 +390,7 @@
   }
   paint();
   if (draft) { $("#formSel").value = draft.form || "I"; $("#termSel").value = draft.term || "ALL"; syncForms(); }
-  rpc("sow_prices", {}).then(p => { if (p && p.scheme) { prices = p; renderPrices(); if (step === 4) renderConfirmed(); } }).catch(() => {});
+  loadPrices().then(() => { if (step === 4) renderConfirmed(); }).catch(() => {});
   // resume a request waiting for confirmation
   if (order && order.status === "pending") { go(3); poll(); }
   else go(0);
