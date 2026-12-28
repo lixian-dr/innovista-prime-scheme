@@ -11,7 +11,7 @@
     sw: {
       eyebrow: "Nyaraka za mwalimu · O-Level", heroTitle: "Scheme of Work iliyopangwa tayari, kwa dakika chache",
       heroSub: "Chagua somo na kidato, hakiki bure, kisha lipia upate PDF ya kuchapisha.",
-      points: ["Umahiri mkuu na mahususi (main & specific competences) kutoka syllabus ya 2023", "Wiki na vipindi vinafuata kalenda rasmi ya mihula ya 2027", "Logbook bure kwa kila scheme utakayonunua"],
+      points: ["Umahiri mkuu na mahususi (main & specific competences) kutoka syllabus ya 2023", "Wiki na vipindi vinafuata kalenda rasmi ya mihula ya 2027", "Logbook ipo ndani ya vifurushi, pamoja na maandalio ya somo au notes"],
       priceNote: "Somo moja · kidato kimoja · mwaka mzima", lookLink: "Tayari umelipa? Pakua tena", help: "Msaada:",
       steps: ["Taarifa", "Hakiki", "Malipo", "Pakua"],
       title: "Tengeneza Scheme of Work", name: "Jina lako kamili", phone: "Namba ya simu (WhatsApp)", region: "Mkoa", pickRegion: "Chagua mkoa",
@@ -22,9 +22,23 @@
       make: "Tengeneza hakiki (bure)", loading: "Inatengeneza…",
       errFill: "Jaza jina, namba ya simu, mkoa, wilaya na shule.", errPhone: "Namba ya simu si sahihi. Mfano: 0712 345 678.", errPeriods: "Vipindi kwa wiki viwe kati ya 1 na 12.", errNet: "Imeshindikana kuunganisha. Angalia intaneti ujaribu tena.",
       ready: "Hakiki ya scheme yako", month: "Mwezi", week: "Wiki",
-      previewNote: (n) => `Hii ni mistari 3 kati ya ${n}. PDF kamili ina mistari yote, pamoja na majaribio, likizo na mitihani, na logbook ya bure.`,
-      edit: "Badilisha taarifa", payBtn: "Lipia PDF kamili – TSh 2,000", payTitle: "Lipia TSh 2,000", payName: "Jina litakaloonekana", amount: "Kiasi",
-      payHow: "Tuma TSh 2,000 kwa namba hapo juu, kisha weka namba ya muamala (au bandika SMS nzima) hapa chini.",
+      previewNote: (n) => `Hii ni mistari 3 kati ya ${n}. PDF kamili ina mistari yote, pamoja na majaribio, likizo na mitihani.`,
+      edit: "Badilisha taarifa", payName: "Jina litakaloonekana", amount: "Kiasi",
+      pkTitle: "Chagua unachohitaji", pkSave: (n) => `Unaokoa TSh ${n}`, pkOffer: "Ofa ya kufungua shule: hadi 11 Januari 2027. Bei ya kawaida ni TSh 2,000.",
+      pk: {
+        scheme: ["Azimio la kazi pekee", "Azimio la kazi la mwaka au muhula uliouchagua (PDF)."],
+        start: ["Kifurushi cha Kuanza Muhula", "Azimio la kazi, logbook ya somo, na maandalio ya somo ya topic ya kwanza."],
+        full: ["Kifurushi Kamili", "Azimio la kazi, logbook ya somo, na notes zote za kidato ulichochagua."],
+      },
+      pkHow: { scheme: "Unapakua hapa hapa malipo yakithibitishwa.", start: "Azimio na logbook unapakua hapa hapa. Maandalio tunakutumia WhatsApp.", full: "Azimio na logbook unapakua hapa hapa. Notes tunakutumia WhatsApp." },
+      fullNote: "Kifurushi Kamili (pamoja na notes zote) kipo kwa Biology Kidato I–III na Chemistry Kidato I–II. Kwa masomo mengine, tuulize WhatsApp.",
+      payBtn: (p) => `Endelea – kuanzia TSh ${p}`, payTitle: (p) => `Lipia TSh ${p}`, azPay: (p) => `Lipa TSh ${p} sasa`,
+      payHow: (p) => `Tuma TSh ${p} kwa namba hapo juu, kisha weka namba ya muamala (au bandika SMS nzima) hapa chini.`,
+      nextTitle: { start: "Bado: maandalio ya somo ya topic ya kwanza", full: "Bado: notes zote za kidato" },
+      nextText: "Bonyeza hapa chini kututumia ujumbe WhatsApp, nasi tutakutumia mafaili yako.", nextBtn: "Omba mafaili yangu WhatsApp",
+      nextMsg: { start: (o) => `Habari Innovista Prime, nimelipia Kifurushi cha Kuanza Muhula (muamala ${o.txn}): ${o.sum}. Naomba maandalio ya somo ya topic ya kwanza.`, full: (o) => `Habari Innovista Prime, nimelipia Kifurushi Kamili (muamala ${o.txn}): ${o.sum}. Naomba notes zote za kidato.` },
+      upTitle: (n) => `Ongeza TSh ${n} upate pia maandalio na logbook`, upText: "Unapata maandalio ya somo ya topic ya kwanza na logbook ya somo hili.", upBtn: "Ongeza kupitia WhatsApp",
+      upMsg: (o) => `Habari Innovista Prime, nimenunua azimio (muamala ${o.txn}): ${o.sum}. Naomba kuongeza TSh ${o.diff} nipate Kifurushi cha Kuanza Muhula.`,
       payPhone: "Namba uliyolipia nayo", payPhoneHint: "Namba ya simu iliyotuma pesa (Airtel, M-Pesa, Mixx, Halopesa…). Inatusaidia kuthibitisha malipo yako haraka.",
       txn: "Namba ya muamala", send: "Tuma ombi", back: "Rudi",
       errTxn: "Weka namba ya muamala kama ilivyo kwenye SMS.", errUsed: "Namba hii ya muamala imeshatumika. Kama ni yako, tumia \"Pakua tena\".", errMany: "Una maombi mengi yanayosubiri. Wasiliana nasi WhatsApp.", errInvalid: "Baadhi ya taarifa si sahihi. Rudi ukague fomu.",
@@ -37,7 +51,7 @@
       errLook: "Hatukupata oda yenye taarifa hizo. Hakikisha namba ya simu na namba ya muamala ni sahihi.",
       stOk: "Imethibitishwa · tayari kupakua", stWait: "Inasubiri uthibitisho wa malipo", stNo: "Malipo hayakuthibitishwa. Wasiliana nasi WhatsApp.",
       azHow: "Lipa moja kwa moja: chagua mtandao wako, kisha thibitisha malipo kwa PIN kwenye simu yako. PDF itafunguka yenyewe.",
-      azNet: "Mtandao", azPhone: "Namba ya simu ya kulipia", azPay: "Lipa TSh 2,000 sasa", azOr: "au tuma kwa Airtel Money",
+      azNet: "Mtandao", azPhone: "Namba ya simu ya kulipia", azOr: "au tuma kwa Airtel Money",
       azSandbox: "Hali ya majaribio (sandbox): hakuna pesa halisi itakayokatwa.", azBusy: "Inatuma ombi…",
       azFail: "Ombi la malipo halikufika. Jaribu tena au tuma kwa Airtel Money hapa chini.",
       azText: (o) => `Tumetuma ombi la malipo kwenye simu yako. Weka PIN kuthibitisha. Oda ${o.txn} (${o.sum}) itathibitishwa yenyewe, na vitufe vya kupakua vitatokea.`,
@@ -45,7 +59,7 @@
     en: {
       eyebrow: "Teacher documents · O-Level", heroTitle: "A ready-made Scheme of Work in minutes",
       heroSub: "Choose your subject and form, preview for free, then pay to get a print-ready PDF.",
-      points: ["Main and specific competences from the 2023 syllabus", "Weeks and periods follow the official 2027 term calendar", "Free logbook with every scheme you buy"],
+      points: ["Main and specific competences from the 2023 syllabus", "Weeks and periods follow the official 2027 term calendar", "The logbook comes in the packages, with lesson plans or notes"],
       priceNote: "One subject · one form · whole year", lookLink: "Already paid? Download again", help: "Help:",
       steps: ["Details", "Preview", "Payment", "Download"],
       title: "Create your Scheme of Work", name: "Your full name", phone: "Phone number (WhatsApp)", region: "Region", pickRegion: "Select region",
@@ -56,9 +70,23 @@
       make: "Generate preview (free)", loading: "Generating…",
       errFill: "Fill in your name, phone number, region, district and school.", errPhone: "The phone number is not valid. Example: 0712 345 678.", errPeriods: "Periods per week must be between 1 and 12.", errNet: "Could not connect. Check your internet and try again.",
       ready: "Preview of your scheme", month: "Month", week: "Week",
-      previewNote: (n) => `This shows 3 of ${n} rows. The full PDF has every row, with tests, breaks and exams, plus a free logbook.`,
-      edit: "Edit details", payBtn: "Pay for full PDF – TSh 2,000", payTitle: "Pay TSh 2,000", payName: "Name shown", amount: "Amount",
-      payHow: "Send TSh 2,000 to the number above, then enter the transaction ID (or paste the whole SMS) below.",
+      previewNote: (n) => `This shows 3 of ${n} rows. The full PDF has every row, with tests, breaks and exams.`,
+      edit: "Edit details", payName: "Name shown", amount: "Amount",
+      pkTitle: "Choose what you need", pkSave: (n) => `You save TSh ${n}`, pkOffer: "Back-to-school offer: until 11 January 2027. The usual price is TSh 2,000.",
+      pk: {
+        scheme: ["Scheme of work only", "The scheme of work for the year or term you chose (PDF)."],
+        start: ["Term Starter package", "Scheme of work, subject logbook, and lesson plans for the first topic."],
+        full: ["Complete package", "Scheme of work, subject logbook, and all the notes for your form."],
+      },
+      pkHow: { scheme: "Download it here once payment is confirmed.", start: "Download the scheme and logbook here. We send the lesson plans on WhatsApp.", full: "Download the scheme and logbook here. We send the notes on WhatsApp." },
+      fullNote: "The Complete package (with all the notes) is available for Biology Forms I–III and Chemistry Forms I–II. For other subjects, ask us on WhatsApp.",
+      payBtn: (p) => `Continue – from TSh ${p}`, payTitle: (p) => `Pay TSh ${p}`, azPay: (p) => `Pay TSh ${p} now`,
+      payHow: (p) => `Send TSh ${p} to the number above, then enter the transaction ID (or paste the whole SMS) below.`,
+      nextTitle: { start: "Still to come: lesson plans for the first topic", full: "Still to come: all the notes for your form" },
+      nextText: "Tap below to message us on WhatsApp and we will send your files.", nextBtn: "Ask for my files on WhatsApp",
+      nextMsg: { start: (o) => `Hello Innovista Prime, I have paid for the Term Starter package (transaction ${o.txn}): ${o.sum}. Please send the lesson plans for the first topic.`, full: (o) => `Hello Innovista Prime, I have paid for the Complete package (transaction ${o.txn}): ${o.sum}. Please send all the notes for the form.` },
+      upTitle: (n) => `Add TSh ${n} for lesson plans and a logbook`, upText: "You get lesson plans for the first topic and the logbook for this subject.", upBtn: "Add on WhatsApp",
+      upMsg: (o) => `Hello Innovista Prime, I bought a scheme (transaction ${o.txn}): ${o.sum}. I would like to add TSh ${o.diff} for the Term Starter package.`,
       payPhone: "Number you paid from", payPhoneHint: "The phone number that sent the money (Airtel, M-Pesa, Mixx, Halopesa…). It helps us confirm your payment quickly.",
       txn: "Transaction ID", send: "Send request", back: "Back",
       errTxn: "Enter the transaction ID exactly as in the SMS.", errUsed: "This transaction ID has already been used. If it is yours, use \"Download again\".", errMany: "You have many requests waiting. Contact us on WhatsApp.", errInvalid: "Some details are not valid. Go back and check the form.",
@@ -71,7 +99,7 @@
       errLook: "No order found with those details. Check your phone number and transaction ID.",
       stOk: "Confirmed · ready to download", stWait: "Awaiting payment confirmation", stNo: "Payment was not confirmed. Contact us on WhatsApp.",
       azHow: "Pay directly: choose your network, then confirm the payment with your PIN on your phone. The PDF opens by itself.",
-      azNet: "Network", azPhone: "Phone number to pay from", azPay: "Pay TSh 2,000 now", azOr: "or send by Airtel Money",
+      azNet: "Network", azPhone: "Phone number to pay from", azOr: "or send by Airtel Money",
       azSandbox: "Test mode (sandbox): no real money will be taken.", azBusy: "Sending request…",
       azFail: "The payment request did not go through. Try again or send by Airtel Money below.",
       azText: (o) => `We sent a payment request to your phone. Enter your PIN to confirm. Order ${o.txn} (${o.sum}) will be confirmed by itself, and the download buttons will appear.`,
@@ -81,13 +109,22 @@
   // Form IV still follows the old syllabus in 2027 and our rows are from the 2023 one: shown, but it cannot be chosen.
   // To open it again: add "IV" here and to OPEN_FORMS in api/_lib/shop.js.
   const OPEN_FORMS = ["I", "II", "III"];
+  // Prices come from the database (sow_prices), which also sets the amount on every order. These are only the first guess.
+  const OFFER_END = Date.parse("2027-01-12T00:00:00+03:00");
+  let prices = { offer: Date.now() < OFFER_END, scheme: Date.now() < OFFER_END ? 1000 : 2000, start: 3500, full: 12500 };
+  const TOPIC_PRICE = 3000, NOTES_PRICE = 12000;             // bought alone, to show what a package saves
+  const NOTES_READY = { Biology: ["I", "II", "III"], Chemistry: ["I", "II"] };  // the Complete package shows only for these
+  const WA = "https://wa.me/255692219480?text=";
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 
   let lang = store.get("ip:lang") === "en" ? "en" : "sw";
   let step = 0, data = null, preview = null, order = store.get("ip:order"), pollTimer = null;
+  let pkg = { start: "start", full: "full" }[new URLSearchParams(location.search).get("pkg")] || "scheme";
   const t = () => TXT[lang];
+  const tsh = n => Number(n).toLocaleString("en-US");
+  const hasNotes = () => !!(data && (NOTES_READY[data.subject] || []).includes(data.form));
   const phone9 = p => String(p || "").replace(/\D/g, "").slice(-9);
   const validPhone = p => /^(?:\+?255|0)?[67]\d{8}$/.test(String(p || "").replace(/[\s-]/g, ""));
   const summary = o => `${o.subject} · ${t().forms[FORM_CODES.indexOf(o.form)]} · ${t().terms[o.term]} 2027`;
@@ -126,7 +163,30 @@
     const r = $("#region"), rv = r.value; r.options[0] ? (r.options[0].text = T.pickRegion) : null; r.value = rv;
     fillDistricts(true);
     $("#lipa").textContent = PAY_NUMBER;
-    renderSteps(); if (step === 1) renderPreview(); if (step === 3) renderWaiting(); if (step === 4) renderConfirmed();
+    renderPrices(); renderSteps(); if (step === 1) renderPreview(); if (step === 3) renderWaiting(); if (step === 4) renderConfirmed();
+  }
+  // ---------- packages and prices ----------
+  function renderPrices() {
+    if (pkg === "full" && data && !hasNotes()) pkg = "scheme";
+    const T = t(), p = tsh(prices[pkg]);
+    $("#sidePrice").textContent = "TSh " + tsh(prices.scheme);
+    $("#sideOffer").textContent = T.pkOffer; $("#sideOffer").hidden = !prices.offer;
+    $("#payBtn").textContent = T.payBtn(tsh(prices.scheme));
+    $("#payTitle").textContent = T.payTitle(p); $("#payHow").textContent = T.payHow(p);
+    $("#payAmount").textContent = "TSh " + p; if (!$("#azPay").disabled) $("#azPay").textContent = T.azPay(p);
+    $("#fullNote").textContent = T.fullNote; $("#fullNote").hidden = !data || hasNotes();
+    const box = $("#pkgs"), had = box.contains(document.activeElement); box.innerHTML = ""; box.setAttribute("aria-label", T.pkTitle);
+    ["scheme", "start", "full"].forEach(k => {
+      if (k === "full" && !hasNotes()) return;
+      const save = k === "scheme" ? 0 : prices.scheme + (k === "start" ? TOPIC_PRICE : NOTES_PRICE) - prices[k];
+      const el = document.createElement("label"); el.className = "pkg" + (k === pkg ? " on" : "");
+      el.innerHTML = '<input type="radio" name="pkg"><span class="pk-b"><b></b><span></span><small></small></span><span class="pk-p"><b></b><small></small></span>';
+      const i = $("input", el); i.value = k; i.checked = k === pkg;
+      $(".pk-b b", el).textContent = T.pk[k][0]; $(".pk-b span", el).textContent = T.pk[k][1]; $(".pk-b small", el).textContent = T.pkHow[k];
+      $(".pk-p b", el).textContent = "TSh " + tsh(prices[k]); $(".pk-p small", el).textContent = save > 0 ? T.pkSave(tsh(save)) : "";
+      i.addEventListener("change", () => { pkg = k; renderPrices(); });
+      box.appendChild(el); if (had && k === pkg) i.focus();
+    });
   }
   // Some subjects start later (Literature in English: Forms III–IV only)
   function syncForms() {
@@ -165,6 +225,7 @@
     if (n === 2 && data && !$("#payPhone").value) $("#payPhone").value = data.phone || "";
     if (n === 4) renderConfirmed();
     if (n === 1) renderPreview();
+    if (n === 1 || n === 2) renderPrices();
     $(".card").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -207,19 +268,19 @@
     if (txn.length < 6) return showErr(sec, t().errTxn);
     const btn = $("#send"); btn.disabled = true;
     try {
-      const res = await rpc("sow_create_order", { o: Object.assign({}, data, { lang, txn, pay_phone: payPhone }) });
+      const res = await rpc("sow_create_order", { o: Object.assign({}, data, { lang, txn, pay_phone: payPhone, pkg }) });
       if (res.error === "txn_used") {
         // Sent twice (or came back later): if this phone owns that order, carry on with it instead of an error
         const f = await rpc("sow_lookup", { p_phone: data.phone, p_txn: txn });
         if (f && f.id && f.status !== "rejected") {
-          order = { id: f.id, phone: data.phone, txn, subject: f.subject, form: f.form, term: f.term, status: f.status, token: f.token };
+          order = { id: f.id, phone: data.phone, txn, subject: f.subject, form: f.form, term: f.term, status: f.status, token: f.token, pkg: f.pkg, amount: f.amount };
           store.set("ip:order", order);
           if (f.status === "confirmed" && f.token) go(4); else { go(3); setTimeout(poll, 4000); }
           return;
         }
       }
       if (res.error) return showErr(sec, { txn_used: t().errUsed, too_many: t().errMany }[res.error] || t().errInvalid);
-      order = { id: res.id, phone: data.phone, txn: res.txn || txn, subject: data.subject, form: data.form, term: data.term, status: "pending" };
+      order = { id: res.id, phone: data.phone, txn: res.txn || txn, subject: data.subject, form: data.form, term: data.term, status: "pending", pkg: res.pkg, amount: res.amount };
       store.set("ip:order", order);
       go(3);
       if (res.status === "confirmed") poll();  // the Airtel SMS was already in: open the downloads at once
@@ -242,20 +303,20 @@
     btn.disabled = true; btn.textContent = t().azBusy;
     try {
       const r = await fetch("/api/azampay/start", { method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify(Object.assign({}, data, { lang, network: $("#azNet").value, payPhone: pp })) });
+        body: JSON.stringify(Object.assign({}, data, { lang, pkg, network: $("#azNet").value, payPhone: pp })) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.id) { err.textContent = j.error === "too_many" ? t().errMany : t().azFail; err.hidden = false; return; }
-      order = { id: j.id, phone: data.phone, txn: j.txn, subject: data.subject, form: data.form, term: data.term, status: "pending", azam: true };
+      order = { id: j.id, phone: data.phone, txn: j.txn, subject: data.subject, form: data.form, term: data.term, status: "pending", azam: true, pkg };
       store.set("ip:order", order);
       go(3);
     } catch (e) { err.textContent = t().errNet; err.hidden = false; }
-    finally { btn.disabled = false; btn.textContent = t().azPay; }
+    finally { btn.disabled = false; renderPrices(); }
   });
   async function poll() {
     if (!order) return;
     try {
       const r = await rpc("sow_lookup", { p_phone: order.phone, p_txn: order.txn });
-      if (r.status === "confirmed" && r.token) { order.token = r.token; order.status = "confirmed"; store.set("ip:order", order); go(4); }
+      if (r.status === "confirmed" && r.token) { order.token = r.token; order.status = "confirmed"; order.pkg = r.pkg; order.amount = r.amount; store.set("ip:order", order); go(4); }
       else if (r.status === "rejected") { order.status = "rejected"; store.set("ip:order", order); $(".wait").textContent = t().stNo; clearInterval(pollTimer); }
     } catch (e) { /* try again on the next tick */ }
   }
@@ -263,7 +324,15 @@
     if (!order || !order.token) return;
     $("#summary4").textContent = summary(order);
     $("#dlScheme").href = pdfUrl(order.token, "scheme");
-    $("#dlLog").href = pdfUrl(order.token, "logbook");
+    $("#dlLog").href = pdfUrl(order.token, "logbook"); $("#dlLog").hidden = order.pkg === "scheme";
+    // What is still to be sent on WhatsApp (packages), or the package offered to someone who bought only the scheme
+    const T = t(), o = { txn: order.txn, sum: summary(order), diff: tsh(prices.start - (order.amount || prices.scheme)) };
+    const kind = order.pkg === "start" || order.pkg === "full" ? "next" : order.pkg === "scheme" ? "up" : "";
+    $("#nextBox").hidden = !kind; if (!kind) return;
+    $("#nextTitle").textContent = kind === "up" ? T.upTitle(o.diff) : T.nextTitle[order.pkg];
+    $("#nextText").textContent = kind === "up" ? T.upText : T.nextText;
+    $("#nextBtn").textContent = kind === "up" ? T.upBtn : T.nextBtn;
+    $("#nextBtn").href = WA + encodeURIComponent(kind === "up" ? T.upMsg(o) : T.nextMsg[order.pkg](o));
   }
 
   // ---------- 5: download again ----------
@@ -276,13 +345,14 @@
       const r = await rpc("sow_lookup", { p_phone: fd.phone, p_txn: extractTxn(fd.txn) });
       if (r.error) return showErr(sec, t().errLook);
       showErr(sec, "");
-      const o = { id: r.id, phone: fd.phone, txn: fd.txn.trim().toUpperCase(), subject: r.subject, form: r.form, term: r.term, status: r.status, token: r.token };
+      const o = { id: r.id, phone: fd.phone, txn: fd.txn.trim().toUpperCase(), subject: r.subject, form: r.form, term: r.term, status: r.status, token: r.token, pkg: r.pkg, amount: r.amount };
       box.innerHTML = `<div><strong></strong><br><span class="muted"></span></div>`;
       $("strong", box).textContent = summary(o);
       $("span", box).textContent = r.status === "confirmed" ? t().stOk : r.status === "rejected" ? t().stNo : t().stWait;
       if (r.status === "confirmed" && r.token) {
         const d = document.createElement("div"); d.className = "dls";
-        [["scheme", t().dlShort, "gold"], ["logbook", t().dlLogShort, "secondary"]].forEach(([k, l, c]) => { const a = document.createElement("a"); a.className = c; a.href = pdfUrl(r.token, k); a.textContent = "⬇ " + l; d.appendChild(a); });
+        [["scheme", t().dlShort, "gold"], ["logbook", t().dlLogShort, "secondary"]].filter(x => x[0] !== "logbook" || r.pkg !== "scheme").forEach(([k, l, c]) => { const a = document.createElement("a"); a.className = c; a.href = pdfUrl(r.token, k); a.textContent = "⬇ " + l; d.appendChild(a); });
+        if (r.pkg && r.pkg !== "legacy") { const m = document.createElement("button"); m.type = "button"; m.className = "secondary"; m.textContent = lang === "sw" ? "Fungua oda" : "Open order"; m.addEventListener("click", () => go(4)); d.appendChild(m); }
         box.appendChild(d);
       }
       if (r.status !== "rejected") { order = o; store.set("ip:order", o); }
@@ -309,6 +379,7 @@
   }
   paint();
   if (draft) { $("#formSel").value = draft.form || "I"; $("#termSel").value = draft.term || "ALL"; syncForms(); }
+  rpc("sow_prices", {}).then(p => { if (p && p.scheme) { prices = p; renderPrices(); if (step === 4) renderConfirmed(); } }).catch(() => {});
   // resume a request waiting for confirmation
   if (order && order.status === "pending") { go(3); poll(); }
   else go(0);

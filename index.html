@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scheme of Work – Innovista Prime</title>
-<meta name="description" content="Tengeneza Scheme of Work ya 2027 kwa syllabus ya 2023. Hakiki bure, lipia TSh 2,000 upate PDF na logbook.">
+<meta name="description" content="Tengeneza Scheme of Work ya 2027 kwa syllabus ya 2023. Hakiki bure, kisha lipia upate PDF ya kuchapisha.">
 <meta property="og:title" content="Scheme of Work 2027 – Innovista Prime">
-<meta property="og:description" content="Hakiki bure, lipia TSh 2,000, pakua PDF pamoja na logbook.">
+<meta property="og:description" content="Hakiki bure, lipia, kisha pakua PDF.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Lato:wght@400;700&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -27,7 +27,7 @@
     <h1 data-t="heroTitle"></h1>
     <p class="lead" data-t="heroSub"></p>
     <ul class="points" id="points"></ul>
-    <div class="price"><strong>TSh 2,000</strong><span data-t="priceNote"></span></div>
+    <div class="price"><strong id="sidePrice"></strong><span data-t="priceNote"></span><span class="offer" id="sideOffer" hidden></span></div>
     <button type="button" class="ghost-gold" id="goLookup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-t="lookLink"></span></button>
     <p class="help"><span data-t="help"></span> <a href="https://wa.me/255692219480">WhatsApp 0692 219 480</a></p>
   </aside>
@@ -66,12 +66,15 @@
         <div class="mark" aria-hidden="true">INNOVISTA PRIME</div>
       </div>
       <p class="muted" id="previewNote"></p>
-      <div class="btns"><button type="button" class="secondary" data-go="0" data-t="edit"></button><button type="button" class="gold" data-go="2" data-t="payBtn"></button></div>
+      <div class="btns"><button type="button" class="secondary" data-go="0" data-t="edit"></button><button type="button" class="gold" data-go="2" id="payBtn"></button></div>
     </section>
 
     <!-- 2: payment -->
     <section data-step="2" hidden>
-      <h2 data-t="payTitle"></h2>
+      <h2 data-t="pkTitle"></h2>
+      <div class="pkgs" id="pkgs" role="radiogroup"></div>
+      <p class="note" id="fullNote" hidden></p>
+      <h2 id="payTitle"></h2>
       <div class="azam" id="azam" hidden>
         <p class="muted" data-t="azHow"></p>
         <label><span data-t="azNet"></span>
@@ -80,16 +83,16 @@
           </select></label>
         <label><span data-t="azPhone"></span><input id="azPhone" inputmode="tel" autocomplete="tel"></label>
         <p class="err" id="azErr" role="alert" hidden></p>
-        <button type="button" class="primary" id="azPay" data-t="azPay"></button>
+        <button type="button" class="primary" id="azPay"></button>
         <p class="note" id="azMode" hidden data-t="azSandbox"></p>
         <div class="or"><span data-t="azOr"></span></div>
       </div>
       <div class="paybox">
         <div><span>Airtel Money</span><strong class="big" id="lipa"></strong></div>
         <div><span data-t="payName"></span><strong>Bahame Njogoma</strong></div>
-        <div><span data-t="amount"></span><strong>TSh 2,000</strong></div>
+        <div><span data-t="amount"></span><strong id="payAmount"></strong></div>
       </div>
-      <p class="muted" data-t="payHow"></p>
+      <p class="muted" id="payHow"></p>
       <label><span data-t="payPhone"></span><input id="payPhone" type="tel" inputmode="tel" maxlength="16" autocomplete="tel"><small class="muted" data-t="payPhoneHint"></small></label>
       <label><span data-t="txn"></span><input id="txn" maxlength="600" autocomplete="off"></label>
       <p class="err" role="alert" hidden></p>
@@ -111,6 +114,7 @@
       <div class="ok-head"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="#DDF3E4"/><path d="M17 29l7 7 15-16" stroke="#1B6B3A" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h2 data-t="okTitle"></h2><p class="muted" id="summary4"></p></div></div>
       <a class="primary dl" id="dlScheme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-t="dlScheme"></span></a>
       <a class="secondary dl" id="dlLog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-t="dlLog"></span></a>
+      <div class="next" id="nextBox" hidden><strong id="nextTitle"></strong><p id="nextText"></p><a class="gold dl" id="nextBtn" target="_blank" rel="noopener"></a></div>
       <p class="infobox" data-t="okNote"></p>
       <button type="button" class="secondary" data-reset data-t="again"></button>
     </section>

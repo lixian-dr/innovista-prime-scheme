@@ -64,6 +64,8 @@
   const $ = s => document.querySelector(s);
   const TERM = { ALL: "Mwaka mzima", I: "Muhula wa I", II: "Muhula wa II" };
   const ST = { pending: "Inasubiri", confirmed: "Imethibitishwa", rejected: "Imekataliwa" };
+  const PK = { legacy: "Azimio + logbook (bei ya zamani)", scheme: "Azimio pekee", start: "Kifurushi cha Kuanza Muhula", full: "Kifurushi Kamili" };
+  const SEND = { start: "maandalio ya somo ya topic ya kwanza", full: "notes zote za kidato" };
   let filter = "pending", timer = null;
   const err = (box, m) => { const e = box.querySelector(".err"); e.textContent = m || ""; e.hidden = !m; };
   const when = s => new Date(s).toLocaleString("sw-TZ", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -74,18 +76,26 @@
     err($("#panel"), "");
     const list = $("#list"); list.innerHTML = "";
     if (!data.length) list.innerHTML = '<p class="muted">Hakuna oda hapa.</p>';
-    $("#stats").textContent = `Oda ${data.length}` + (filter === "confirmed" || filter === "all" ? ` · Mapato yaliyothibitishwa: TSh ${data.filter(o => o.status === "confirmed").reduce((a, o) => a + o.amount, 0).toLocaleString("en-US")}` : "");
+    $("#stats").textContent = `Oda ${data.length}` + (filter === "confirmed" || filter === "all" ? ` · Mapato yaliyothibitishwa: TSh ${data.filter(o => o.status === "confirmed").reduce((a, o) => a + o.amount, 0).toLocaleString("en-US")}` : "")
+      + (filter === "confirmed" ? " · " + ["scheme", "start", "full"].map(k => `${PK[k]}: ${data.filter(o => o.pkg === k).length}`).join(" · ") : "");
     data.forEach(o => {
       const el = document.createElement("div"); el.className = "ord";
       el.innerHTML = `<div><div class="txn"></div><div class="meta"></div></div><div class="acts"></div>`;
       el.querySelector(".txn").textContent = o.txn + "  ";
       const pill = document.createElement("span"); pill.className = "pill " + o.status; pill.textContent = ST[o.status]; el.querySelector(".txn").appendChild(pill);
-      el.querySelector(".meta").innerText = `${o.name} · 0${o.phone} · TSh ${o.amount.toLocaleString("en-US")}${o.pay_phone && o.pay_phone !== o.phone ? ` · amelipa kwa 0${o.pay_phone}` : ""}${o.pay_note ? `\n${o.pay_note}` : ""}\n${o.subject} · Kidato cha ${o.form} · ${TERM[o.term]} · vipindi ${o.ppw}/wiki\n${o.school} · ${o.district}, ${o.region} · ${when(o.created_at)}`;
+      el.querySelector(".meta").innerText = `${o.name} · 0${o.phone} · TSh ${o.amount.toLocaleString("en-US")}${o.pay_phone && o.pay_phone !== o.phone ? ` · amelipa kwa 0${o.pay_phone}` : ""}${o.pay_note ? `\n${o.pay_note}` : ""}\nBidhaa: ${PK[o.pkg] || PK.legacy}${o.status === "confirmed" && SEND[o.pkg] ? ` · Mtumie WhatsApp: ${SEND[o.pkg]}` : ""}\n${o.subject} · Kidato cha ${o.form} · ${TERM[o.term]} · vipindi ${o.ppw}/wiki\n${o.school} · ${o.district}, ${o.region} · ${when(o.created_at)}`;
       const acts = el.querySelector(".acts");
       const b = (label, cls, status) => { const x = document.createElement("button"); x.type = "button"; x.className = cls; x.textContent = label; x.onclick = () => set(o, status, x); acts.appendChild(x); };
       if (o.status !== "confirmed") b("✓ Thibitisha", "primary", "confirmed");
       if (o.status === "pending") b("Kataa", "secondary reject", "rejected");
       if (o.status !== "pending") b("Rudisha kusubiri", "secondary", "pending");
+      if (o.status === "confirmed" && SEND[o.pkg]) {
+        const a = document.createElement("a"); a.className = "gold"; a.target = "_blank"; a.rel = "noopener"; a.style.cssText = "min-height:44px;font-size:14px;padding:0 14px"; a.textContent = "Fungua WhatsApp ya mteja";
+        a.href = `https://wa.me/255${o.phone}?text=` + encodeURIComponent(`Habari ${o.name}, asante kwa kununua ${PK[o.pkg]}. Haya hapa ${SEND[o.pkg]} (${o.subject}, Kidato cha ${o.form}).`); acts.appendChild(a);
+      }
+      if (o.status === "confirmed" && o.pkg === "scheme") {
+        const x = document.createElement("button"); x.type = "button"; x.className = "secondary"; x.textContent = "Ameongeza pesa: mpe Kifurushi cha Kuanza"; x.onclick = () => upgrade(o, x); acts.appendChild(x);
+      }
       list.appendChild(el);
     });
   }
@@ -95,6 +105,13 @@
     btn.disabled = true;
     const { error } = await sb.rpc("sow_admin_set", { p_id: o.id, p_status: status });
     if (error) { err($("#panel"), "Imeshindikana. Jaribu tena."); btn.disabled = false; return; }
+    load();
+  }
+  async function upgrade(o, btn) {
+    if (!confirm(`Umeshapokea nyongeza ya pesa kutoka kwa ${o.name}? Logbook itafunguka kwenye ukurasa wake.`)) return;
+    btn.disabled = true;
+    const { data, error } = await sb.rpc("sow_admin_pkg", { p_id: o.id, p_pkg: "start" });
+    if (error || !data.ok) { err($("#panel"), "Imeshindikana. Jaribu tena."); btn.disabled = false; return; }
     load();
   }
   function show(signed) {

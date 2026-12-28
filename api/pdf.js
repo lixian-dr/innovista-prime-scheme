@@ -42,6 +42,7 @@ module.exports = async (req, res) => {
   try { order = await rpc("sow_by_token", { p_token: token }); }
   catch (e) { res.status(503).send("Jaribu tena baadaye / Try again later"); return; }
   if (!order || !check(order.subject, order.form, order.term)) { res.status(404).send("Oda haijathibitishwa au haipo / Order not confirmed or not found"); return; }
+  if (kind === "logbook" && order.pkg === "scheme") { res.status(403).send("Logbook ipo kwenye vifurushi / The logbook comes with the packages"); return; }
   try {
     const pdf = await build(order, kind);
     const name = `${docName(order, kind)}.pdf`;

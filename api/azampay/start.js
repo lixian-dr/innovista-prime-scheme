@@ -17,7 +17,7 @@ module.exports = async (req, res) => {
     order = await rpc("sow_azam_create", {
       p_key: process.env.SOW_SERVER_KEY,
       o: { lang: o.lang === "en" ? "en" : "sw", name: o.name, phone: o.phone, region: o.region, district: o.district, school: o.school,
-           subject: o.subject, form: o.form, term: o.term, ppw: o.ppw, provider: o.network },
+           subject: o.subject, form: o.form, term: o.term, ppw: o.ppw, provider: o.network, pkg: ["scheme", "start", "full"].includes(o.pkg) ? o.pkg : undefined },
     });
   } catch (e) { res.status(503).json({ error: "db" }); return; }
   if (order.error) { res.status(400).json({ error: order.error }); return; }

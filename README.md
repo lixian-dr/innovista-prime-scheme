@@ -1,8 +1,8 @@
 # Scheme of Work – Innovista Prime
 
 Public page where any O-Level teacher makes a 2027 Scheme of Work (Biology, Chemistry, Physics, Mathematics, English, Kiswahili, History, Geography, Historia ya Tanzania na Maadili, Computer Science, Bible Knowledge, Elimu ya Dini ya Kiislamu, Business Studies, Book-keeping, Theatre Arts, Literature in English and Fasihi ya Kiswahili (Forms III–IV only); Forms I–IV):
-fill in details → free 3-row preview → pay TSh 2,000 by Airtel Money to 0692 219 480 (Bahame Njogoma) and enter the transaction ID → the owner confirms →
-the teacher downloads the Scheme of Work PDF and a free Subject Log Book PDF. Kiswahili and English.
+fill in details → free 3-row preview → choose a package and pay by Airtel Money to 0692 219 480 (Bahame Njogoma) and enter the transaction ID → the owner confirms →
+the teacher downloads the Scheme of Work PDF (and, with a package, the Subject Log Book PDF). Kiswahili and English.
 
 **Form IV is closed for 2027** (it still follows the old syllabus; the Form IV rows here are from the 2023 syllabus). `OPEN_FORMS` in `app.js` and `api/_lib/shop.js` controls it.
 
@@ -24,6 +24,19 @@ Table `sow_orders` has row-level security with no direct access; everything goes
 `sow_create_order` (page), `sow_lookup` (phone + transaction ID → status, and the download token once confirmed),
 `sow_by_token` (PDF function), `sow_admin_list` / `sow_admin_set` (system owner only, `srs_is_owner()`).
 A transaction ID can be used only once. Confirming creates a secret 64-character download token; moving an order back to pending removes it.
+
+## Packages and prices
+
+| `pkg` | What | TSh |
+|---|---|---|
+| `scheme` | Scheme only, no logbook | 1,000 until 11 Jan 2027, then 2,000 by itself |
+| `start` | Scheme + logbook + first-topic lesson plans (sent on WhatsApp) | 3,500 |
+| `full` | Scheme + logbook + all notes of the form (sent on WhatsApp) | 12,500 |
+| `legacy` | Orders from before 28 Dec 2026: scheme + logbook | 2,000 |
+
+The database decides the price: `sow_price` (amount on an order) and `sow_prices` (what the page shows). Change both together, and the texts on
+innovistaprime.com. `NOTES_READY` in `app.js` lists the subjects and forms that offer `full`. After a customer pays the difference, the owner moves the
+order to `start` in the admin page (`sow_admin_pkg`). Migration: `db/2026-12-28-packages.sql`.
 
 ## Settings
 
