@@ -21,8 +21,8 @@
       calNote: "Tarehe za wiki zinafuata kalenda ya mihula ya 2027 (Waraka wa Elimu Na. 04 wa 2026), pamoja na majaribio, likizo fupi na mitihani.",
       make: "Tengeneza hakiki (bure)", loading: "Inatengeneza…",
       errFill: "Jaza jina, namba ya simu, mkoa, wilaya na shule.", errPhone: "Namba ya simu si sahihi. Mfano: 0712 345 678.", errPeriods: "Vipindi kwa wiki viwe kati ya 1 na 12.", errNet: "Imeshindikana kuunganisha. Angalia intaneti ujaribu tena.",
-      ready: "Hakiki ya scheme yako", month: "Mwezi", week: "Wiki",
-      previewNote: (n) => `Hii ni mistari 3 kati ya ${n}. PDF kamili ina mistari yote, pamoja na majaribio, likizo na mitihani.`,
+      ready: "Hakiki ya scheme yako", swipe: "Telezesha jedwali kushoto kuona columns zote 12 →",
+      previewNote: (n) => `Hivi ndivyo azimio lako litakavyoonekana. Hii ni mistari 3 kati ya ${n}; PDF kamili ina mistari yote, pamoja na majaribio, likizo na mitihani.`,
       edit: "Badilisha taarifa", payName: "Jina litakaloonekana", amount: "Kiasi",
       pkTitle: "Chagua unachohitaji", pkSave: (n) => `Unaokoa TSh ${n}`, pkOffer: (d, p) => `Ofa hadi ${d}. Bei ya kawaida ni TSh ${p}.`,
       pk: {
@@ -69,8 +69,8 @@
       calNote: "Week dates follow the 2027 term calendar (Education Circular No. 04 of 2026), including tests, the short break and examinations.",
       make: "Generate preview (free)", loading: "Generating…",
       errFill: "Fill in your name, phone number, region, district and school.", errPhone: "The phone number is not valid. Example: 0712 345 678.", errPeriods: "Periods per week must be between 1 and 12.", errNet: "Could not connect. Check your internet and try again.",
-      ready: "Preview of your scheme", month: "Month", week: "Week",
-      previewNote: (n) => `This shows 3 of ${n} rows. The full PDF has every row, with tests, breaks and exams.`,
+      ready: "Preview of your scheme", swipe: "Swipe the table left to see all 12 columns →",
+      previewNote: (n) => `This is how your scheme will look. It shows 3 of ${n} rows; the full PDF has every row, with tests, breaks and exams.`,
       edit: "Edit details", payName: "Name shown", amount: "Amount",
       pkTitle: "Choose what you need", pkSave: (n) => `You save TSh ${n}`, pkOffer: (d, p) => `Offer until ${d}. The usual price is TSh ${p}.`,
       pk: {
@@ -105,6 +105,10 @@
       azText: (o) => `We sent a payment request to your phone. Enter your PIN to confirm. Order ${o.txn} (${o.sum}) will be confirmed by itself, and the download buttons will appear.`,
     },
   };
+  // Preview columns, same order as the PDF: [field, English heading, Kiswahili heading, width %]
+  const COLS = [["mc", "Main Competence", "Umahiri Mkuu", 8.8], ["sc", "Specific Competences", "Umahiri Mahususi", 9.3], ["mla", "Main Learning Activities", "Shughuli Kuu za Ujifunzaji", 9.8], ["act", "Specific Learning Activities", "Shughuli Mahususi za Ujifunzaji", 12.5],
+    ["month", "Month", "Mwezi", 6.5], ["week", "Week", "Wiki", 4.4], ["p", "No. of Periods", "Idadi ya Vipindi", 5.6], ["meth", "Teaching and Learning Methods", "Mbinu za Ufundishaji na Ujifunzaji", 9.8], ["res", "Teaching and Learning Resources", "Zana/Vifaa vya Ufundishaji na Ujifunzaji", 9.8], ["tool", "Assessment Tools", "Zana za Upimaji", 8.3], ["ref", "References", "Marejeo", 9.8], ["remark", "Remarks", "Maoni", 5.4]];
+  const MERGE = { mc: ["mc"], sc: ["mc", "sc"], mla: ["mc", "sc", "mla"], res: ["mc", "sc", "res"] };
   const FORM_CODES = ["I", "II", "III", "IV"];
   // Form IV still follows the old syllabus in 2027 and our rows are from the 2023 one: shown, but it cannot be chosen.
   // To open it again: add "IV" here and to OPEN_FORMS in api/_lib/shop.js.
@@ -224,7 +228,7 @@
     $$("#steps span").forEach((s, i) => { s.textContent = t().steps[i]; });
   }
   function go(n) {
-    step = n;
+    step = n; $(".layout").classList.toggle("wide", n === 1);
     $$("section[data-step]").forEach(s => { s.hidden = Number(s.dataset.step) !== n; });
     $$(".err").forEach(e => { e.hidden = true; });
     renderSteps();
@@ -247,7 +251,7 @@
     if (!validPhone(fd.phone)) return showErr(sec, t().errPhone);
     const btn = $("button[type=submit]", sec); btn.disabled = true; btn.textContent = t().loading;
     try {
-      const q = new URLSearchParams({ subject: fd.subject, form: fd.form, term: fd.term }); // periods per week: always the syllabus number
+      const q = new URLSearchParams({ subject: fd.subject, form: fd.form, term: fd.term, v: 2 }); // periods per week: always the syllabus number
       const r = await fetch("/api/preview?" + q); if (!r.ok) throw new Error();
       preview = await r.json();
       await loadPrices();  // fresh prices before the customer chooses and pays
@@ -260,13 +264,24 @@
   function renderPreview() {
     if (!preview || !data) return;
     $("#summary1").textContent = summary(data) + ` · ${data.ppw} ${lang === "sw" ? "vipindi/wiki" : "periods/week"}`;
+    // Laid out like the PDF: same 12 columns in the same order, repeated cells merged, headings in the subject's language
+    const sw = preview.lang === "sw", esc = (el, k, v) => { const d = document.createElement("div"), h = document.createElement("b"); h.textContent = k + ": "; d.append(h, v); el.appendChild(d); };
+    $("#shTitle").textContent = sw ? "AZIMIO LA KAZI" : "SCHEME OF WORK";
+    const hd = $("#shHead"); hd.innerHTML = "";
+    const L = sw ? ["Jina la Shule", "Jina la Mwalimu", "Somo", "Mwaka", "Muhula", "Kidato"] : ["Name of School", "Teacher's Name", "Subject", "Year", "Term", "Form"];
+    [data.school, data.name, data.subject, "2027", data.term === "II" ? "II" : "I", data.form].forEach((v, i) => esc(hd, L[i], v));
+    const cols = $("#cols"); cols.innerHTML = ""; COLS.forEach(c => { const th = document.createElement("th"); th.textContent = c[sw ? 2 : 1]; th.style.width = c[3] + "%"; cols.appendChild(th); });
     const tb = $("#rows"); tb.innerHTML = "";
-    const rows = preview.rows.concat([{}, {}]);
-    rows.forEach((r, i) => {
-      const tr = tb.insertRow(); if (i >= preview.rows.length) tr.className = "blur";
-      const fake = "Lorem ipsum dolor sit amet consectetur";
-      [r.month || "—", r.week || "—", r.mc || fake, r.sc || fake, r.act || fake].forEach(v => { tr.insertCell().textContent = v; });
+    preview.rows.forEach((r, i) => {
+      const tr = tb.insertRow();
+      COLS.forEach(([k]) => {
+        const same = j => preview.rows[j] && MERGE[k] && MERGE[k].every(x => preview.rows[j][x] === r[x]);
+        if (i && same(i - 1)) return;
+        const td = tr.insertCell(); td.textContent = r[k] || ""; let n = 1; while (same(i + n)) n++; td.rowSpan = n;
+        if (["month", "week", "p"].includes(k)) td.className = "c";
+      });
     });
+    for (let i = 0; i < 2; i++) { const tr = tb.insertRow(); tr.className = "blur"; tr.setAttribute("aria-hidden", "true"); COLS.forEach(([k]) => { tr.insertCell().textContent = ["month", "week", "p", "remark"].includes(k) ? "" : "Lorem ipsum dolor sit amet"; }); }
     $("#previewNote").textContent = t().previewNote(preview.total);
   }
 

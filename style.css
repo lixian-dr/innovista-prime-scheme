@@ -95,3 +95,15 @@ label small.muted { display: block; font-size: .82rem; margin-top: .3rem; font-w
 .next strong{font-family:Montserrat,sans-serif;font-size:16px;color:#1D3557}
 .next .gold{color:#212121;font-size:15px;text-align:center;padding:8px 14px}
 @media (max-width:480px){.pkg{flex-wrap:wrap}.pk-p{width:100%;padding-left:32px;flex-direction:row;align-items:baseline;gap:10px;text-align:left}.pk-b{flex-basis:calc(100% - 32px)}}
+
+/* Preview: a page like the PDF, across the full width */
+.layout.wide .side{display:none}.layout.wide .card{flex-basis:100%}
+.sheet{min-width:1000px;padding:16px;background:#fff}
+.sheet .sh-t{text-align:center;font-weight:700;font-size:17px;margin-bottom:8px}
+.sh-h{display:grid;grid-template-columns:1.7fr 1.3fr 1fr;gap:3px 16px;font-size:13px;margin-bottom:10px}
+.sheet table{table-layout:fixed;min-width:0;font-size:11px;line-height:1.35}
+.sheet th{background:#2F5597;text-align:center;padding:6px 2px;border:1px solid #1c2430;font-size:10.5px;vertical-align:middle}
+.sheet td{padding:5px 4px;border:1px solid #1c2430;overflow-wrap:break-word;hyphens:auto}.sheet td.c{text-align:center}
+.mark{font-size:44px}
+.swipe{display:none;font-size:14px;font-weight:700;color:#1D3557}
+@media (max-width:1090px){.swipe{display:block}}
