@@ -14,6 +14,9 @@ const CAL = {
 const SUBJECTS = Object.keys(SYLLABUS.subjects);
 // Form IV is closed for 2027: it still follows the old syllabus, and our Form IV rows are from the 2023 syllabus.
 const OPEN_FORMS = ["I", "II", "III"];
+// Not for sale for now: waiting for review by religion teachers (31 Dec 2026). Orders already paid still download (pdf.js uses check).
+// To sell again: remove the name here AND the "disabled" on its <option> in index.html.
+const PAUSED = ["Bible Knowledge", "Elimu ya Dini ya Kiislamu"];
 const FNAME = { I: "One", II: "Two", III: "Three", IV: "Four" };
 const TERMS = { ALL: ["I", "II"], I: ["I"], II: ["II"] };
 
@@ -21,6 +24,9 @@ function check(subject, form, term) {
   return SUBJECTS.includes(subject) && OPEN_FORMS.includes(form) && Object.prototype.hasOwnProperty.call(TERMS, term)
     && SYLLABUS.subjects[subject] && SYLLABUS.subjects[subject].forms[form];
 }
+
+// For new sales (preview and payment): a real scheme that is not paused.
+function onSale(subject, form, term) { return !PAUSED.includes(subject) && check(subject, form, term); }
 
 function ctxFor(o) {
   const S = SYLLABUS.subjects[o.subject], F = S.forms[o.form];
@@ -42,4 +48,4 @@ async function rpc(name, args) {
   return r.json();
 }
 
-module.exports = { Core, SUBJECTS, SYLLABUS, YEAR, CAL, FNAME, TERMS, check, ctxFor, rpc };
+module.exports = { Core, SUBJECTS, SYLLABUS, YEAR, CAL, FNAME, TERMS, check, onSale, ctxFor, rpc };

@@ -1,11 +1,11 @@
 // Free preview: the first 3 rows of the scheme with all 12 columns of the PDF, and how many rows the full PDF has.
 // The rest of the syllabus never leaves the server.
-const { Core, CAL, TERMS, SYLLABUS, check } = require("./_lib/shop.js");
+const { Core, CAL, TERMS, SYLLABUS, onSale } = require("./_lib/shop.js");
 
 module.exports = (req, res) => {
   const q = req.query || {};
   const { subject, form, term } = q;
-  if (!check(subject, form, term)) { res.status(400).json({ error: "bad_request" }); return; }
+  if (!onSale(subject, form, term)) { res.status(400).json({ error: "bad_request" }); return; }
   const S = SYLLABUS.subjects[subject], F = S.forms[form];
   const ppw = Number(q.ppw) >= 1 && Number(q.ppw) <= 12 ? Number(q.ppw) : F.ppw;
   Core.setLang(S.lang);

@@ -1,6 +1,6 @@
 // POST: create the order and send the payment request to the customer's phone through AzamPay.
 // The order stays "pending" until AzamPay's callback confirms the payment. Nothing is marked paid here.
-const { check, rpc } = require("../_lib/shop.js");
+const { onSale, rpc } = require("../_lib/shop.js");
 const { PROVIDERS, enabled, mnoCheckout } = require("../_lib/azampay.js");
 
 module.exports = async (req, res) => {
@@ -10,7 +10,7 @@ module.exports = async (req, res) => {
   const o = (typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body) || {};
   const provider = PROVIDERS[o.network];
   const phone9 = String(o.payPhone || o.phone || "").replace(/\D/g, "").slice(-9);
-  if (!provider || !/^[67]\d{8}$/.test(phone9) || !check(o.subject, o.form, o.term)) { res.status(400).json({ error: "invalid" }); return; }
+  if (!provider || !/^[67]\d{8}$/.test(phone9) || !onSale(o.subject, o.form, o.term)) { res.status(400).json({ error: "invalid" }); return; }
 
   let order;
   try {

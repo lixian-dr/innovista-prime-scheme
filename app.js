@@ -401,6 +401,8 @@
   if (draft) {
     const f = $("#f");
     ["name", "phone", "school", "subject"].forEach(k => { if (draft[k] != null) f.elements[k].value = draft[k]; });
+    const sub = f.elements.subject, so = sub.options[sub.selectedIndex];
+    if (!so || so.disabled) sub.selectedIndex = 0;  // the saved subject is paused
     $("#region").value = draft.region || ""; fillDistricts(false); $("#district").value = draft.district || "";
   }
   paint();
